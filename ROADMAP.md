@@ -1271,10 +1271,12 @@ Integration job: `differentiation-smoke`) — **met**. Marketplace publish runs 
 
 ### v0.7.0 — Entity Mesh and platform expansion (current line)
 
-**Theme:** Autonomous Entity Mesh (Stable; org pilot open), Cognitive & Resilience Architecture, tiered CI,
+**Theme:** Autonomous Entity Mesh (Stable; org pilot open), Cognitive & Resilience Architecture,
+tiered CI,
 Control Center auth hardening, wasm32 dependency isolation.  
 **Version:** **0.7.0** (minor bump from v0.6.3).  
-**Tagged:** 2026-07-09 — [`v0.7.0`](https://github.com/Davalgi/Spanda/releases/tag/v0.7.0) (Release workflow builds installers).
+**Tagged:** 2026-07-09 — [`v0.7.0`](https://github.com/Davalgi/Spanda/releases/tag/v0.7.0) (Release
+workflow builds installers).
 
 | Item | Status |
 |------|--------|

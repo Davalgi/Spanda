@@ -249,10 +249,7 @@ fn apply_fusion_conflict_readiness(
 }
 
 /// Resolve reported readiness status after fusion and other findings.
-fn effective_readiness_status(
-    entity: &EntityRecord,
-    issues: &[EntityReadinessFinding],
-) -> String {
+fn effective_readiness_status(entity: &EntityRecord, issues: &[EntityReadinessFinding]) -> String {
     // Prefer NotReady when already set; otherwise Partial when fusion conflicts exist.
     //
     // Parameters:

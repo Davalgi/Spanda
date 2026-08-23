@@ -195,7 +195,8 @@ Guide: [mission-continuity.md](./mission-continuity.md)
 ## `@policy` homeostasis / attention
 
 Cognitive & Resilience Architecture hooks — platform stability metrics and attention rules.
-Prefer `@policy(kind: …)` only; legacy `homeostasis_policy` / `attention_policy` keywords were removed.
+Prefer `@policy(kind: …)` only; legacy `homeostasis_policy` / `attention_policy` keywords were
+removed.
 
 ### Homeostasis (`kind: "homeostasis"`)
 

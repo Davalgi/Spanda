@@ -94,7 +94,10 @@ fn program_assure_and_diagnose_return_reports() {
             || diagnose_body.get("report").is_some()
             || diagnose_body.get("diagnoses").is_some()
             || diagnose_body.get("findings").is_some()
-            || diagnose_body.as_object().map(|o| !o.is_empty()).unwrap_or(false)
+            || diagnose_body
+                .as_object()
+                .map(|o| !o.is_empty())
+                .unwrap_or(false)
     );
 }
 

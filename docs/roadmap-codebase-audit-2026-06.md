@@ -16,7 +16,8 @@ This file tracks audit findings and closure history (supersedes the June 2026 sn
 
 The **v0.7.0** evaluation/beta line ships with CI-backed quality gates and honest stability labels.
 **Differentiation NOW**, enterprise ops (E1–E4), solution blueprints (ADAS, Smart Spaces, HRI), and
-platform maturity Phases A–D are **Stable** in code. **Autonomous Entity Mesh** promoted to **Stable**
+platform maturity Phases A–D are **Stable** in code. **Autonomous Entity Mesh** promoted to
+**Stable**
 (implementation) on 2026-07-09; organizational field pilot remains in progress.
 
 **Open engineering (Next horizon):** VS Code Marketplace (`VSCE_PAT`), LLVM native codegen
@@ -75,9 +76,11 @@ soak + third-party security audit.
 
 ## Recommended next actions
 
-1. Complete organizational gates ([#51](https://github.com/Davalgi/Spanda/issues/51)) for v1.0 messaging.
+1. Complete organizational gates ([#51](https://github.com/Davalgi/Spanda/issues/51)) for v1.0
+   messaging.
 2. Publish VS Code extension when `VSCE_PAT` is available.
-3. Expand LLVM golden paths for additional HAL profiles; keep interpreter as LTS default until v1.0 table met.
+3. Expand LLVM golden paths for additional HAL profiles; keep interpreter as LTS default until v1.0
+   table met.
 4. Regenerate `spanda-reference.md` when syntax stabilizes.
 
 ---

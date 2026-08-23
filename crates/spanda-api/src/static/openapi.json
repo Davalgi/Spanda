@@ -770,6 +770,43 @@
         ]
       }
     },
+    "/v1/autonomy/maintenance/windows": {
+      "get": {
+        "summary": "List scheduled maintenance windows",
+        "responses": {
+          "200": {
+            "description": "Maintenance window schedule"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Upsert a maintenance window",
+        "responses": {
+          "200": {
+            "description": "Saved maintenance window"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/autonomy/reflex": {
       "get": {
         "summary": "List platform reflex actions",
@@ -3048,6 +3085,99 @@
         }
       }
     },
+    "/v1/plugins/search": {
+      "get": {
+        "summary": "Search the bundled plugin registry",
+        "responses": {
+          "200": {
+            "description": "Matching registry entries and the echoed query"
+          }
+        },
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/plugins/install": {
+      "post": {
+        "summary": "Install a plugin from the registry or a local path",
+        "responses": {
+          "200": {
+            "description": "Installed plugin record"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/plugins/{name}/enable": {
+      "post": {
+        "summary": "Enable an installed plugin",
+        "responses": {
+          "200": {
+            "description": "Updated plugin state"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/plugins/{name}/disable": {
+      "post": {
+        "summary": "Disable an installed plugin",
+        "responses": {
+          "200": {
+            "description": "Updated plugin state"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
     "/v1/plugins/control-center": {
       "get": {
         "summary": "List enabled Control Center UI plugins",
@@ -4250,6 +4380,16 @@
         "responses": {
           "200": {
             "description": "Twin Cloud registry summaries"
+          }
+        }
+      }
+    },
+    "/v1/twins/usage": {
+      "get": {
+        "summary": "Per-tenant Twin Cloud usage meters",
+        "responses": {
+          "200": {
+            "description": "Twin and snapshot counts for the active tenant"
           }
         }
       }

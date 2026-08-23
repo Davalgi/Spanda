@@ -166,10 +166,7 @@ pub fn mission_abort_replan_from_confidence(
     // let advice = mission_abort_replan_from_confidence(&rc, &AdaptiveRecoveryPolicy::platform_defaults());
 
     let mut reasons = Vec::new();
-    let preferred_strategy = confidence
-        .preferred
-        .as_ref()
-        .map(|p| p.strategy.clone());
+    let preferred_strategy = confidence.preferred.as_ref().map(|p| p.strategy.clone());
 
     // Prefer replan when the best strategy is below the escalate threshold.
     let low_preferred = confidence
@@ -187,8 +184,8 @@ pub fn mission_abort_replan_from_confidence(
 
     // Abort when overall recovery confidence is critically low with enough history.
     let total_attempts: u32 = confidence.rates.iter().map(|r| r.attempts).sum();
-    let should_abort =
-        total_attempts >= policy.min_attempts.max(1) && confidence.score < policy.escalate_below_rate;
+    let should_abort = total_attempts >= policy.min_attempts.max(1)
+        && confidence.score < policy.escalate_below_rate;
     if should_abort {
         reasons.push(format!(
             "Recovery confidence {:.0}% is below escalate threshold with {total_attempts} attempts — abort mission",
@@ -214,4 +211,3 @@ pub fn mission_abort_replan_from_confidence(
         reasons,
     }
 }
-

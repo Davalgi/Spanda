@@ -27,7 +27,7 @@ use spanda_runtime::reliability_runtime::{
     ModeRuntime, PipelineRuntime, RecoverHandlers, RetryRuntime, WatchdogRuntime,
 };
 use spanda_runtime::replay::MissionTrace;
-use spanda_runtime::robot_state::{PoseState, RobotState, VelocityState};
+use spanda_runtime::robot_state::{PoseState, RobotState};
 use spanda_runtime::scheduler::SchedulerClock;
 use spanda_runtime::security_runtime::{
     default_security_runtime_factory, SecurityRuntime, SecurityRuntimeFactory,
@@ -77,65 +77,9 @@ impl IntoSpandaError for RuntimeError {
     }
 }
 
-pub fn pose_from_state(state: &PoseState) -> RuntimeValue {
-    // Description:
-
-    //     Pose from state.
-
-    //
-
-    // Inputs:
-
-    //     state: &PoseState
-
-    //         Caller-supplied state.
-
-    //
-
-    // Outputs:
-
-    //     result: RuntimeValue
-
-    //         Return value from `pose_from_state`.
-
-    //
-
-    // Example:
-
-    //     let result = spanda_interpreter::orchestrator::pose_from_state(state);
-
-    runtime_pose(state.x, state.y, state.theta, state.z.unwrap_or(0.0))
-}
-
-pub fn velocity_from_state(state: &VelocityState) -> RuntimeValue {
-    // Description:
-
-    //     Velocity from state.
-
-    //
-
-    // Inputs:
-
-    //     state: &VelocityState
-
-    //         Caller-supplied state.
-
-    //
-
-    // Outputs:
-
-    //     result: RuntimeValue
-
-    //         Return value from `velocity_from_state`.
-
-    //
-
-    // Example:
-
-    //     let result = spanda_interpreter::orchestrator::velocity_from_state(state);
-
-    runtime_velocity(state.linear, state.angular)
-}
+// Pose/velocity conversion helpers live in `runtime_helpers`; re-exported here so
+// `orchestrator::pose_from_state` / `velocity_from_state` stay the public path.
+pub use runtime_helpers::{pose_from_state, velocity_from_state};
 
 pub trait RobotBackend {
     fn read_sensor(

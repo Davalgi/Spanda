@@ -1,10 +1,8 @@
 //! CLI commands for maintenance windows and sleep-mode scheduling.
 //!
-use spanda_autonomy::{
-    list_maintenance_windows, set_maintenance_window, MaintenanceWindow,
-};
 use spanda_autonomy::format::format_report;
 use spanda_autonomy::types::AutonomyReportFormat;
+use spanda_autonomy::{list_maintenance_windows, set_maintenance_window, MaintenanceWindow};
 use std::process;
 
 fn parse_format(args: &[String]) -> AutonomyReportFormat {

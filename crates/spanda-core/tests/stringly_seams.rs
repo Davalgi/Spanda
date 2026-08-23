@@ -173,4 +173,3 @@ robot R {
 "#;
     check(source).expect("SerializeFormat.json should type-check");
 }
-

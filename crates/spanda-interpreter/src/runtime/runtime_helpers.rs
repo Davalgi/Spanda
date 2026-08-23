@@ -5,6 +5,8 @@ use super::{Interpreter, RobotBackend, RuntimeValue};
 use spanda_ai::MemoryStore;
 use spanda_ast::nodes::{AgentDecl, Expr};
 use spanda_error::SpandaError;
+use spanda_runtime::robot_state::{PoseState, VelocityState};
+use spanda_runtime::value::{runtime_pose, runtime_velocity};
 
 impl<B: RobotBackend> Interpreter<B> {
     pub(super) fn goal_text_from_value(value: &RuntimeValue) -> Option<String> {
@@ -187,4 +189,64 @@ impl<B: RobotBackend> Interpreter<B> {
             _ => format!("{value:?}"),
         }
     }
+}
+
+pub fn pose_from_state(state: &PoseState) -> RuntimeValue {
+    // Description:
+
+    //     Pose from state.
+
+    //
+
+    // Inputs:
+
+    //     state: &PoseState
+
+    //         Caller-supplied state.
+
+    //
+
+    // Outputs:
+
+    //     result: RuntimeValue
+
+    //         Return value from `pose_from_state`.
+
+    //
+
+    // Example:
+
+    //     let result = spanda_interpreter::orchestrator::pose_from_state(state);
+
+    runtime_pose(state.x, state.y, state.theta, state.z.unwrap_or(0.0))
+}
+
+pub fn velocity_from_state(state: &VelocityState) -> RuntimeValue {
+    // Description:
+
+    //     Velocity from state.
+
+    //
+
+    // Inputs:
+
+    //     state: &VelocityState
+
+    //         Caller-supplied state.
+
+    //
+
+    // Outputs:
+
+    //     result: RuntimeValue
+
+    //         Return value from `velocity_from_state`.
+
+    //
+
+    // Example:
+
+    //     let result = spanda_interpreter::orchestrator::velocity_from_state(state);
+
+    runtime_velocity(state.linear, state.angular)
 }

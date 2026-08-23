@@ -53,7 +53,8 @@ PRs), WebSocket/OTLP observability, compliance/digital-thread/executive reportin
 [control-center-versioning.md](./control-center-versioning.md) ·
 [stable-hardening-enterprise-ops.md](./stable-hardening-enterprise-ops.md).
 
-**Deferred:** VS Code Marketplace public listing (PAT and publisher configured; blocked by automated scanner pending Microsoft review).
+**Deferred:** VS Code Marketplace public listing (PAT and publisher configured; blocked by automated
+scanner pending Microsoft review).
 
 ### Philosophy
 

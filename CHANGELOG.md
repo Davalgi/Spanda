@@ -99,12 +99,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Stringly seam literal checks:** unknown `ai_model` `provider:` strings and
   `serialize`/`deserialize` format literals fail at type-check (`mock`/`openai`/`anthropic`/`onnx`;
   `json`/`yaml`/`binary`).
-- **Verification vocabulary guide:** [docs/verification-vocabulary.md](docs/verification-vocabulary.md)
+- **Verification vocabulary guide:**
+  [docs/verification-vocabulary.md](docs/verification-vocabulary.md)
   disentangles `spanda verify` / `compatibility`, `verify`/`assert` blocks, `certify` metadata, and
   `ensures` runtime contracts — none are formal verification.
 - **`assert { }` alias** for runtime assertion blocks (preferred over `verify { }`); lint warns on
   the older keyword.
-- **Language surface inventory:** [docs/language-surface-inventory.md](docs/language-surface-inventory.md)
+- **Language surface inventory:**
+  [docs/language-surface-inventory.md](docs/language-surface-inventory.md)
   classifies declaration keywords and the `@policy` migration.
 - **`safety { max_angular = … rad/s; }`:** optional turn-rate envelope, clamped on interpreter
   `drive` / `execute` / `safety.validate` (with `max_speed`).
@@ -117,8 +119,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Cognitive live fusion:** `SPANDA_LIVE_FUSION_SENSORS=1` merges automotive proxy readings into
   entity sensory fusion via CLI-registered supplier.
 - **LLVM golden path:** `scripts/llvm_golden_path.sh` now includes `autonomous_rover/rover.sd`.
-- **LLVM primary runtime:** `spanda run` / `spanda sim` try native codegen first (`--runtime auto|native|interpreter`, `SPANDA_RUNTIME`); interpreter remains LTS fallback.
-- **GPS/IMU/camera pipelines:** `sensor_hub` with hub stubs and live CMD bridges (`SPANDA_LIVE_GPS/IMU/CAMERA`); packages `spanda-imu`, `spanda-camera`; `scripts/sensor_pipeline_golden_path.sh`.
+- **LLVM primary runtime:** `spanda run` / `spanda sim` try native codegen first (`--runtime
+  auto|native|interpreter`, `SPANDA_RUNTIME`); interpreter remains LTS fallback.
+- **GPS/IMU/camera pipelines:** `sensor_hub` with hub stubs and live CMD bridges
+  (`SPANDA_LIVE_GPS/IMU/CAMERA`); packages `spanda-imu`, `spanda-camera`;
+  `scripts/sensor_pipeline_golden_path.sh`.
 - **Docs:** [vscode-marketplace-publish.md](docs/vscode-marketplace-publish.md) — maintainer guide for
   VS Code Marketplace setup, PAT, publisher profile, local/CI publish, and troubleshooting.
 
@@ -134,13 +139,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   overview / versioning (sources of truth noted in [versioning.md](docs/versioning.md)).
 - **Autonomous Entity Mesh** promoted to **Stable** (implementation tier) in `docs/feature-status.md`;
   organizational field pilot remains in progress.
-- **OIDC admin tests:** isolate Control Center state dir to prevent flaky reads of `.spanda/admin-oidc.json`.
+- **OIDC admin tests:** isolate Control Center state dir to prevent flaky reads of
+  `.spanda/admin-oidc.json`.
 - **Documentation sync:** refreshed gap audit, known-limitations, and release-readiness for v0.7.0.
 - **VS Code Marketplace:** GitHub Actions secret `VSCE_PAT` configured; publisher `spanda-lang`
   profile saved; release workflow attempts publish on tags (`continue-on-error` until Microsoft
   clears extension scanner). Public listing still blocked with “suspicious content”.
 - **Python gRPC client:** `GrpcClient` on `spanda-sdk[grpc]` with mesh RPC parity (`grpcio`).
-- **Entity Mesh live transport discovery:** honor `sources` on discover (MQTT/ROS2/DDS when env-gated);
+- **Entity Mesh live transport discovery:** honor `sources` on discover (MQTT/ROS2/DDS when
+  env-gated);
   infer transport from entity tags; graph edges include transport/latency metrics.
 - **Control Center Entity Mesh UX:** discovery source toggles, route overlay, capability find,
   partition simulate, merge report, transport filter on topology graph.

@@ -2,7 +2,8 @@
 
 **v0.7.0** ships as an **evaluation / beta** workspace release with CI-backed quality gates and
 honest stability labels. **v0.6.3** was the prior evaluation line. Code blockers for the 0.6.x
-hardening release are closed; **organizational gates** remain before **v1.0 production positioning**.
+hardening release are closed; **organizational gates** remain before **v1.0 production
+positioning**.
 
 Tracked as [RB-007 / #51](https://github.com/Davalgi/Spanda/issues/51) in
 [release-blockers.md](./release-blockers.md).

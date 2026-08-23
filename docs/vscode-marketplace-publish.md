@@ -15,7 +15,8 @@ User-facing install docs live in [editor/vscode/README.md](../editor/vscode/READ
 | Marketplace extension upload | **Blocked** — `Your extension has suspicious content` (automated scanner; no details). Awaiting [Microsoft manual review](https://aka.ms/marketplacepublishersupport) |
 | CI on release tags | **Ready** — `release.yml` uploads VSIX and attempts publish when `VSCE_PAT` is set; publish step is non-blocking until listing is approved |
 
-Until the extension listing is live, install from a [GitHub release VSIX](https://github.com/Davalgi/Spanda/releases) or `./scripts/verify_vscode_vsix.sh`.
+Until the extension listing is live, install from a [GitHub release
+VSIX](https://github.com/Davalgi/Spanda/releases) or `./scripts/verify_vscode_vsix.sh`.
 
 ## Overview
 
@@ -36,7 +37,8 @@ The VSIX is built with **esbuild** (no `server/node_modules` in the package). Se
 Marketplace auth uses **Azure DevOps** (`dev.azure.com`), not the Azure Portal.
 
 1. Open [dev.azure.com/new](https://dev.azure.com/new) and create an organization (any name).
-2. If the form fails, try [aex.dev.azure.com/new](https://aex.dev.azure.com/new) or an incognito window.
+2. If the form fails, try [aex.dev.azure.com/new](https://aex.dev.azure.com/new) or an incognito
+   window.
 
 ### 2. Personal Access Token (PAT)
 
@@ -61,7 +63,8 @@ Marketplace auth uses **Azure DevOps** (`dev.azure.com`), not the Azure Portal.
 5. Logo: PNG, 128×128 or 256×256, under 1 MB.
 
 If you see **“Publisher Metadata has suspicious content”**, try saving with a minimal description
-and no logo first, then add assets back. Contact [vsmarketplace@microsoft.com](mailto:vsmarketplace@microsoft.com)
+and no logo first, then add assets back. Contact
+[vsmarketplace@microsoft.com](mailto:vsmarketplace@microsoft.com)
 if it persists.
 
 ### 4. Log in locally
@@ -101,7 +104,8 @@ npm run publish:marketplace
 This runs:
 
 1. `scripts/bundle-vscode-extension.sh` — esbuild bundles the LSP server and extension host.
-2. `scripts/vscode-publish-marketplace.mjs` — strips dev-only `package.json` fields, then `vsce publish`.
+2. `scripts/vscode-publish-marketplace.mjs` — strips dev-only `package.json` fields, then `vsce
+   publish`.
 3. Restores `package.json` after publish.
 
 `vscode:prepublish` also runs `bundle` if you use `npm run package` directly.
@@ -109,7 +113,8 @@ This runs:
 ### Manual VSIX upload
 
 1. `npm run package` in `editor/vscode/`
-2. [Manage Publishers](https://marketplace.visualstudio.com/manage) → **spanda-lang** → upload the `.vsix`
+2. [Manage Publishers](https://marketplace.visualstudio.com/manage) → **spanda-lang** → upload the
+   `.vsix`
 
 ## Publish via CI (release tags)
 
@@ -126,7 +131,8 @@ while the automated “suspicious content” scanner blocks the public listing. 
 Microsoft approves the extension.
 
 To rotate the PAT: revoke the old token in Azure DevOps, create a new one, then
-`gh secret set VSCE_PAT` (see [GitHub encrypted secrets](https://docs.github.com/en/actions/security-guides/encrypted-secrets)).
+`gh secret set VSCE_PAT` (see [GitHub encrypted
+secrets](https://docs.github.com/en/actions/security-guides/encrypted-secrets)).
 
 ## Verify after publish
 

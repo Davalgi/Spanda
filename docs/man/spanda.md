@@ -12,16 +12,19 @@ spanda <command> [options] [arguments]
 
 ## DESCRIPTION
 
-The Spanda CLI drives the autonomous systems platform: check, verify, simulate, replay, fleet, and document `.sd` programs.
+The Spanda CLI drives the autonomous systems platform: check, verify, simulate, replay, fleet, and
+document `.sd` programs.
 
 ## COMMANDS
 
 - **check** — Type-check and parse a Spanda program or project.
-- **verify** — Check hardware compatibility for a deploy target (not formal verification). Alias: spanda compatibility.
+- **verify** — Check hardware compatibility for a deploy target (not formal verification). Alias:
+  spanda compatibility.
 - **run** — Execute a Spanda program on the interpreter backend.
 - **sim** — Run a program in the built-in simulator with optional trace recording.
 - **replay** — Replay or deterministically verify a recorded mission trace.
-- **telemetry** — Query the persistent telemetry store written by `--persist-telemetry` or `SPANDA_TELEMETRY_STORE=1`.
+- **telemetry** — Query the persistent telemetry store written by `--persist-telemetry` or
+  `SPANDA_TELEMETRY_STORE=1`.
 - **test** — Run in-language `test` blocks and package test suites for a Spanda project.
 - **readiness** — Evaluate operational readiness: health, safety, fleet, and deployment gates.
 - **assure** — Run assurance workflows: anomaly coverage, prognostics, and assurance cases.
@@ -40,7 +43,8 @@ The Spanda CLI drives the autonomous systems platform: check, verify, simulate, 
 - **codegen** — Generate deployable artifacts from a Spanda program.
 - **debug** — Start an interactive debug session.
 
-Package commands: `init`, `build`, `test`, `add`, `remove`, `install`, `publish`, `registry search`, `registry info`.
+Package commands: `init`, `build`, `test`, `add`, `remove`, `install`, `publish`, `registry search`,
+`registry info`.
 
 ## SEE ALSO
 

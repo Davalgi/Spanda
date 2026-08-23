@@ -51,7 +51,8 @@ Honest constraints for **v0.7.0** evaluators. For capability tiers see
 ## Safety model (precise guarantee)
 
 See the authoritative paragraph in
-[spanda-type-system.md — Safety motion guarantee](./spanda-type-system.md#safety-motion-guarantee-authoritative).
+[spanda-type-system.md — Safety motion
+guarantee](./spanda-type-system.md#safety-motion-guarantee-authoritative).
 In short: AI motion must use `safety.validate` → `execute(SafeAction)`; `drive`/`follow` cannot take
 `ActionProposal` components; `max_speed` and optional `max_angular` are clamped on the interpreter
 `drive`/`execute`/`validate` paths, and `follow(path:)` cruise is re-validated each tick via

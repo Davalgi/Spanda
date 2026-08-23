@@ -153,8 +153,7 @@ pub fn query_digital_thread(
     append_device_lifecycle_rows(&mut lifecycle_rows, &device_links);
 
     // Derive explicit lifecycle chain edges from dependencies and device overlays.
-    let mut lifecycle_edges =
-        build_lifecycle_edges(&full_graph, &lifecycle_rows, &device_links);
+    let mut lifecycle_edges = build_lifecycle_edges(&full_graph, &lifecycle_rows, &device_links);
     let lifecycle_summary = summarize_lifecycle(&lifecycle_rows);
 
     // Apply seed filters to the dependency subgraph.
@@ -167,7 +166,13 @@ pub fn query_digital_thread(
     );
 
     // Inject device overlay nodes into the matched graph when present.
-    inject_device_nodes(&mut nodes, &mut edges, &device_links, query, &lifecycle_rows);
+    inject_device_nodes(
+        &mut nodes,
+        &mut edges,
+        &device_links,
+        query,
+        &lifecycle_rows,
+    );
 
     // Restrict to an optional phase path (requirement → … → retire segment).
     let phase_path = parse_phase_path(query.phase_path.as_deref());
@@ -290,9 +295,7 @@ fn parse_lifecycle_phase(raw: &str) -> Option<LifecyclePhase> {
 /// Parse a phase path query such as `requirement->deploy` or `design,operate`.
 fn parse_phase_path(raw: Option<&str>) -> Option<Vec<LifecyclePhase>> {
     // Treat missing or blank input as no path filter.
-    let Some(raw) = raw.map(str::trim).filter(|value| !value.is_empty()) else {
-        return None;
-    };
+    let raw = raw.map(str::trim).filter(|value| !value.is_empty())?;
 
     // Normalize arrow separators into commas before splitting.
     let normalized = raw.replace("->", ",").replace('→', ",");
@@ -304,9 +307,7 @@ fn parse_phase_path(raw: Option<&str>) -> Option<Vec<LifecyclePhase>> {
         }
 
         // Reject the whole path when any segment is unknown.
-        let Some(phase) = parse_lifecycle_phase(trimmed) else {
-            return None;
-        };
+        let phase = parse_lifecycle_phase(trimmed)?;
         phases.push(phase);
     }
 
@@ -540,7 +541,7 @@ fn build_lifecycle_edges(
     }
 
     // Ensure consecutive phase pairs with nodes share at least one chain edge.
-    bridge_adjacent_phases(&lifecycle_rows, &mut push_edge);
+    bridge_adjacent_phases(lifecycle_rows, &mut push_edge);
 
     // Stable order for deterministic JSON and tests.
     edges.sort_by(|left, right| {

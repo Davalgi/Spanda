@@ -44,8 +44,10 @@ The gate runs:
 ## Compatibility rules (must hold at Stable)
 
 - Plugins **extend** Control Center / CLI / hooks — they do not replace packages or providers
-- Signature verification for official signed plugins is **server-side at install** (not re-checked on every bundle GET)
-- Control Center UI bundles run in a **sandboxed iframe** (`allow-scripts` only; no `allow-same-origin`)
+- Signature verification for official signed plugins is **server-side at install** (not re-checked
+  on every bundle GET)
+- Control Center UI bundles run in a **sandboxed iframe** (`allow-scripts` only; no
+  `allow-same-origin`)
 - Remote curated marketplace index growth stays **Next**
 
 ---

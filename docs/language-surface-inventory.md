@@ -2,7 +2,9 @@
 
 **Status:** Design note (inventory + migration path)  
 **Date:** 2026-07-10  
-**Related:** [verification-vocabulary.md](./verification-vocabulary.md) · [architecture-governance.md](./architecture-governance.md) · [non-duplication-policy.md](./non-duplication-policy.md)
+**Related:** [verification-vocabulary.md](./verification-vocabulary.md) ·
+[architecture-governance.md](./architecture-governance.md) ·
+[non-duplication-policy.md](./non-duplication-policy.md)
 
 ## Goal
 

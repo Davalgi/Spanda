@@ -1,6 +1,8 @@
 //! Twin Cloud SaaS REST handlers — mission twin snapshot registry.
 
-use crate::handlers::{bad_request, ensure_rbac, json_ok, parse_query, tenant_forbidden, unauthorized};
+use crate::handlers::{
+    bad_request, ensure_rbac, json_ok, parse_query, tenant_forbidden, unauthorized,
+};
 use crate::persistence::persist_runtime_state;
 use crate::program::parse_program_file;
 use crate::state::ControlCenterState;

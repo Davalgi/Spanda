@@ -1168,10 +1168,7 @@ pub fn is_known_codegen_target(name: &str) -> bool {
         .any(|known| known.eq_ignore_ascii_case(name))
 }
 
-pub fn typed_enum_variant_value<'a>(
-    enum_name: &str,
-    variant: &'a str,
-) -> Result<&'a str, String> {
+pub fn typed_enum_variant_value<'a>(enum_name: &str, variant: &'a str) -> Result<&'a str, String> {
     // Validate a closed typed-enum literal and return the variant name.
     //
     // Parameters:

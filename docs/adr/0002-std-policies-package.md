@@ -4,7 +4,8 @@
 - **Date:** 2026-07-10
 - **Authors:** Spanda maintainers
 - **Reviewers:** Architecture Review (PR)
-- **Related:** [language-surface-inventory.md](../language-surface-inventory.md) · PR for `spanda-policies`
+- **Related:** [language-surface-inventory.md](../language-surface-inventory.md) · PR for
+  `spanda-policies`
 
 ---
 
@@ -27,7 +28,8 @@ Ship official package **`spanda-policies`** exporting:
 **Evaluation remains in `spanda-autonomy`** (CLI/API/Control Center). The package is a scaffold /
 import surface only (same pattern as `spanda-resilience`).
 
-Register import paths in `spanda-package` adapter + typecheck catalogs + `std_namespaces` type names.
+Register import paths in `spanda-package` adapter + typecheck catalogs + `std_namespaces` type
+names.
 
 ---
 

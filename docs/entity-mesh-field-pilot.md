@@ -84,5 +84,6 @@ SPANDA_ENTITY_MESH_SKIP_AUDIT=1`).
 
 ## Related
 
-- [entity-mesh.md](./entity-mesh.md) · [examples/showcase/entity_mesh/](../examples/showcase/entity_mesh/)
+- [entity-mesh.md](./entity-mesh.md) ·
+  [examples/showcase/entity_mesh/](../examples/showcase/entity_mesh/)
 - [field-soak-gate.md](./field-soak-gate.md) · [organizational-gates.md](./organizational-gates.md)

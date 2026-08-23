@@ -156,7 +156,8 @@ Stable. Simulated-only paths must say so explicitly.
 | Area | Description |
 |------|-------------|
 | **Human Interaction & Spatial Computing (H1–H6)** | **Stable** — H1–H6 platform APIs, Control Center Humans tab, `/v1/humans` + `/v1/hri/*`, promotion gate `hri_stable_promotion_gate.sh`; registry vendor packages remain **Experimental** — [stable-hardening-human-interaction.md](./stable-hardening-human-interaction.md) |
-| **Smart Spaces & Ambient Intelligence** | **Stable** — blueprint #15 feature-complete: simulation matrix, Control Center panels (REST + gRPC 1.0.5), live env I/O bridges, weighted readiness, CI `smart_spaces_promotion_gate.sh`. Detail telemetry may be **simulated** (`source` badges); live BACnet via `SPANDA_LIVE_BACNET=1` — [stable-hardening-smart-spaces.md](./stable-hardening-smart-spaces.md) · [solutions/smart-spaces.md](./solutions/smart-spaces.md) |
+| **Smart Spaces & Ambient Intelligence** | **Stable** — blueprint #15 feature-complete: simulation matrix, Control Center panels (REST + gRPC 1.0.5), live env I/O bridges, weighted readiness, CI `smart_spaces_promotion_gate.sh` |
+| | Detail telemetry may be **simulated** (`source` badges); live BACnet via `SPANDA_LIVE_BACNET=1` — [stable-hardening-smart-spaces.md](./stable-hardening-smart-spaces.md) · [solutions/smart-spaces.md](./solutions/smart-spaces.md) |
 | **Platform maturity (Phase A)** | **Stable** — `spanda graph`, `spanda deploy gate`, `spanda explain`, `spanda trust` — [platform-maturity-roadmap.md](./platform-maturity-roadmap.md) |
 | **Platform maturity (Phase B)** | **Stable** — threat model, mission diff, scorecard (`spanda score`), policy engine (`spanda verify --policy`, `readiness --policy`, `deploy gate --operational-policy`, runtime `--enforce-policy`) |
 | **Platform maturity (Phase C)** | **Stable** — chaos, readiness trends, resource estimation, compliance profiles, ADR (`spanda adr`) |
@@ -273,7 +274,8 @@ See [tier-3-experimental.md](./tier-3-experimental.md) and
 
 | Pillar | Status | Key surfaces |
 |--------|--------|--------------|
-| **Control Center** | **Stable** | `spanda control-center serve`, embedded HTML + `@davalgi-spanda/web` panel; RBAC tabs, OIDC SSO, API keys, admin config, mission/sim/replay, drift/trust/compliance/SRE; domain tabs (ADAS, Humans, Smart Spaces, SAR, Healthcare, Warehouse, Agriculture, Maritime); Tauri **0.6.3** (`desktop-v0.6.3`) — [authentication.md](./authentication.md) · [control-center-versioning.md](./control-center-versioning.md) |
+| **Control Center** | **Stable** | `spanda control-center serve`, embedded HTML + `@davalgi-spanda/web` panel; RBAC tabs, OIDC SSO, API keys, admin config, mission/sim/replay, drift/trust/compliance/SRE |
+| | | Domain tabs (ADAS, Humans, Smart Spaces, SAR, Healthcare, Warehouse, Agriculture, Maritime); Tauri **0.6.3** (`desktop-v0.6.3`) — [authentication.md](./authentication.md) · [control-center-versioning.md](./control-center-versioning.md) |
 | **Device Pool** | **Stable** | Lifecycle states, assign/trust/quarantine/retire, failover chains; multi-tenant API key scoping |
 | **Device Discovery** | **Stable** | Subnet, mDNS, BLE, USB, CAN, MQTT, ROS2 host probes; production TLS policy (`SPANDA_DISCOVERY_REQUIRE_TLS`, `spanda-discovery-tls`) |
 | **Provisioning** | **Stable** | `POST /v1/provision`, discover → ready workflow |
@@ -285,7 +287,8 @@ See [tier-3-experimental.md](./tier-3-experimental.md) and
 | **Configuration Drift** | **Stable** | Full operational drift API; scheduled scans (`SPANDA_DRIFT_SCAN_INTERVAL_SECS`); seven dimensions via `GET /v1/drift` |
 | **OTA & Rollback** | **Stable** | Canary, blue/green, phased dry-run; production `--require-certify` via `SPANDA_OTA_REQUIRE_CERTIFY` |
 | **Package Trust** | **Stable** | `spanda trust`, `/v1/trust/package`, trust score |
-| **SDKs** | **Stable** | Official Rust/Python/TypeScript clients **published** at **0.5.9** (`cargo add spanda-sdk`, `pip install spanda-sdk`, `npm install @davalgi-spanda/sdk`) — entity read/eval/mutation helpers (`entityReadiness`, `entityRelationships`, gRPC `entity_health`/`entity_trust`); Twin Cloud, Recovery Orchestrator, and Entity Mesh clients in **0.5.5+** (mesh REST **0.5.7+**, gRPC **0.5.8+** TS/Rust, **0.5.9+** Python `spanda-sdk[grpc]`); `@davalgi-spanda/web` Control Center panel; program-level REST + gRPC; legacy `packages/sdk-python` |
+| **SDKs** | **Stable** | Official Rust/Python/TypeScript clients **published** at **0.5.9** (`cargo add spanda-sdk`, `pip install spanda-sdk`, `npm install @davalgi-spanda/sdk`) — entity read/eval/mutation helpers (`entityReadiness`, `entityRelationships`, gRPC `entity_health`/`entity_trust`) |
+| | | Twin Cloud, Recovery Orchestrator, and Entity Mesh clients in **0.5.5+** (mesh REST **0.5.7+**, gRPC **0.5.8+** TS/Rust, **0.5.9+** Python `spanda-sdk[grpc]`); `@davalgi-spanda/web` Control Center panel; program-level REST + gRPC; legacy `packages/sdk-python` |
 | **Operator Workflows** | **Stable** | Mission approve, takeover, quarantine, recovery approval |
 | **SRE** | **Stable** | `/v1/sre/summary` with `slo`, `burn_rate`, MTTR/MTBF hints; incident workflow; PagerDuty webhook sync; fast-burn background monitor |
 | **Reporting** | **Stable** | Markdown, JSON, PDF exports; scheduled webhook delivery (`GET/POST /v1/reports/schedules`) |
@@ -357,7 +360,8 @@ docs-only should be demoted in a follow-up PR.
   `SPANDA_REGISTRY_URL`. Run `./scripts/build-registry.sh` to refresh the hosted index after adding
   scaffolds under `packages/registry/`.
 - VS Code extension builds in CI Integration + path-filtered `vscode-extension-ci.yml`;
-  **Marketplace listing** partial — `VSCE_PAT` configured; automated upload blocked pending Microsoft review ([vscode-marketplace-publish.md](./vscode-marketplace-publish.md)).
+  **Marketplace listing** partial — `VSCE_PAT` configured; automated upload blocked pending
+  Microsoft review ([vscode-marketplace-publish.md](./vscode-marketplace-publish.md)).
 - Multi-robot fleet examples run in a single process by default; distributed orchestration uses HTTP
   fleet agents and an optional fleet mesh coordinator (`spanda fleet mesh start`, `--mesh-url` on
   orchestrate/swarm).

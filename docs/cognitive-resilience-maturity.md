@@ -26,7 +26,9 @@ Promotion criteria and current tier for each functional domain. Canonical archit
 - [x] Rule-based `fuse_observations` with conflict detection
 - [x] Entity-derived sensor bundle (`health_status`, `readiness_status`, `trust_status`)
 - [x] REST `/v1/autonomy/fusion` + gRPC `GetAutonomyFusion`
-- [x] Live multi-sensor pipeline — **Stable-with-env-gate** via `SPANDA_LIVE_FUSION_SENSORS=1` + registered supplier (CLI registers automotive/GPS/IMU/camera proxy); full hardware pipelines via packages remain optional
+- [x] Live multi-sensor pipeline — **Stable-with-env-gate** via `SPANDA_LIVE_FUSION_SENSORS=1` +
+  registered supplier (CLI registers automotive/GPS/IMU/camera proxy); full hardware pipelines via
+  packages remain optional
 - [x] Readiness partial scoring wired from fusion conflicts in `evaluate_entity_readiness`
 
 ### Operational Memory → Stable
@@ -41,7 +43,8 @@ Promotion criteria and current tier for each functional domain. Canonical archit
 
 - [x] `RecoveryConfidence` from orchestrator history
 - [x] `POST /v1/recovery/recommend` + recovery metrics
-- [x] Strategy preference surfaced in mission planner abort/replan (`verify_mission_assurance_with_recovery`, `spanda mission verify`)
+- [x] Strategy preference surfaced in mission planner abort/replan
+  (`verify_mission_assurance_with_recovery`, `spanda mission verify`)
 - [x] Documented accuracy thresholds (below); field soak remains organizational
 
 #### Field accuracy thresholds
@@ -68,8 +71,10 @@ Defaults live in `AdaptiveRecoveryPolicy::platform_defaults()` and
 - [x] All functional domain panels live
 - [x] Strategic Planning summary (governance + deployment profiles)
 - [x] Cross-interface REST/gRPC smoke
-- [x] RBAC audit for autonomy routes — GETs are read-only (sensitive-read prefix); `POST /v1/autonomy/maintenance/windows` requires **Operate**
-- [ ] Field soak sign-off per [organizational-gates.md](./organizational-gates.md) (**pending** — organizational)
+- [x] RBAC audit for autonomy routes — GETs are read-only (sensitive-read prefix); `POST
+  /v1/autonomy/maintenance/windows` requires **Operate**
+- [ ] Field soak sign-off per [organizational-gates.md](./organizational-gates.md) (**pending** —
+  organizational)
 
 ## CI
 

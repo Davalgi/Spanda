@@ -1,6 +1,7 @@
 # Autonomous Entity Mesh — Stable Promotion
 
-**Status:** **Stable** (implementation promotion **2026-07-09**; organizational field pilot in progress)
+**Status:** **Stable** (implementation promotion **2026-07-09**; organizational field pilot in
+progress)
 
 Operational checklist to promote **Autonomous Entity Mesh** from **Experimental** to **Stable**
 in `docs/feature-status.md`.
@@ -76,7 +77,8 @@ See [entity-mesh.md](./entity-mesh.md#compatibility-rules).
 | `spanda-sdk` (Python) | `0.5.9` | `sdk-python-v0.5.9` | [PyPI](https://pypi.org/project/spanda-sdk/) |
 | `@davalgi-spanda/sdk` (npm) | `0.5.9` | `npm-sdk-v0.5.9` | [npm](https://www.npmjs.com/package/@davalgi-spanda/sdk) |
 
-**0.5.9:** Python gRPC client; **0.5.8:** TypeScript `GrpcClient` with mesh gRPC RPCs. **0.5.7:** REST
+**0.5.9:** Python gRPC client; **0.5.8:** TypeScript `GrpcClient` with mesh gRPC RPCs. **0.5.7:**
+REST
 `meshGraph`, `meshDiscover`, `meshMergeReport`, `meshSimulatePartition`. Rust
 `GrpcClient` mesh RPCs ship with the `grpc` feature on **0.5.6+**.
 

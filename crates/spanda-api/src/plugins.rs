@@ -122,11 +122,11 @@ pub fn list_all_plugins(state: &ControlCenterState) -> HttpResponse {
         .store()
         .list()
         .into_iter()
-        .filter_map(|record| {
+        .map(|record| {
             // Prefer full inspect reports so Marketplace can read manifest + panels.
             match manager.store().inspect(&record.name) {
-                Ok(report) => Some(plugin_list_entry(&report)),
-                Err(_) => Some(flat_plugin_fallback(&record)),
+                Ok(report) => plugin_list_entry(&report),
+                Err(_) => flat_plugin_fallback(record),
             }
         })
         .collect();
@@ -213,10 +213,11 @@ fn install_plugin(
         } else {
             project_root.join(&source)
         };
-        return match manager
-            .store_mut()
-            .install_from_dir(&resolved, HOST_VERSION, approve_dangerous)
-        {
+        return match manager.store_mut().install_from_dir(
+            &resolved,
+            HOST_VERSION,
+            approve_dangerous,
+        ) {
             Ok(record) => json_ok(&serde_json::json!({
                 "ok": true,
                 "plugin": record,

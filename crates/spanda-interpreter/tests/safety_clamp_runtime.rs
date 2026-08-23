@@ -299,4 +299,3 @@ robot Rover {
         result.state.velocity.linear
     );
 }
-

@@ -35,8 +35,10 @@ spanda run rover.sd --persist-telemetry
 
 ## FILES
 
-Mission traces when using `--record` (default: `mission.trace`). Persistent telemetry when using `--persist-telemetry` (`.spanda/telemetry-store.jsonl`).
+Mission traces when using `--record` (default: `mission.trace`). Persistent telemetry when using
+`--persist-telemetry` (`.spanda/telemetry-store.jsonl`).
 
 ## SEE ALSO
 
-spanda-sim(1), spanda-replay(1), [spanda(1)](./spanda.md), [spanda-reference.md](../spanda-reference.md)
+spanda-sim(1), spanda-replay(1), [spanda(1)](./spanda.md),
+[spanda-reference.md](../spanda-reference.md)

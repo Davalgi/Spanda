@@ -79,7 +79,8 @@ graph = client.get_mesh_graph()
 client.close()
 ```
 
-Requires `pip install "spanda-sdk[grpc]"`. Mesh RPCs mirror TypeScript `GrpcClient` (SDK **0.5.9+**).
+Requires `pip install "spanda-sdk[grpc]"`. Mesh RPCs mirror TypeScript `GrpcClient` (SDK
+**0.5.9+**).
 
 ## Cognitive & Resilience domain clients
 

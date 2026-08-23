@@ -2,7 +2,8 @@
 
 ## NAME
 
-telemetry — Query the persistent telemetry store written by `--persist-telemetry` or `SPANDA_TELEMETRY_STORE=1`.
+telemetry — Query the persistent telemetry store written by `--persist-telemetry` or
+`SPANDA_TELEMETRY_STORE=1`.
 
 ## SYNOPSIS
 
@@ -45,8 +46,10 @@ spanda telemetry replay --session rover-123 --deterministic
 
 ## FILES
 
-`.spanda/telemetry-store.jsonl` or `.spanda/telemetry-store.db` when `SPANDA_TELEMETRY_BACKEND=sqlite` (override with `SPANDA_TELEMETRY_STORE_PATH`).
+`.spanda/telemetry-store.jsonl` or `.spanda/telemetry-store.db` when
+`SPANDA_TELEMETRY_BACKEND=sqlite` (override with `SPANDA_TELEMETRY_STORE_PATH`).
 
 ## SEE ALSO
 
-spanda-run(1), spanda-sim(1), [spanda(1)](./spanda.md), [spanda-reference.md](../spanda-reference.md)
+spanda-run(1), spanda-sim(1), [spanda(1)](./spanda.md),
+[spanda-reference.md](../spanda-reference.md)

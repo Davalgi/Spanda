@@ -36,7 +36,6 @@ fn control_center_ui_version() -> String {
                 .strip_prefix("\"version\":")
                 .or_else(|| trimmed.strip_prefix("\"version\" :"))
                 .map(|rest| {
-
                     // Strip comma first, then quotes — `"1.0.0",` must not become `1.0.0"`.
                     rest.trim()
                         .trim_end_matches(',')

@@ -55,7 +55,8 @@ spanda twin cloud import-replay replay.json --program patrol.sd
 | `POST` | `/v1/twins/sync` | Bearer (Operate) | Evaluate + store twin for loaded program |
 | `POST` | `/v1/twins/import-replay` | Bearer (Operate) | Import legacy replay JSON |
 
-gRPC parity: `ListTwins`, `GetTwinUsage`, `GetTwin`, `GetTwinHistory`, `SyncTwin`, `PushTwinSnapshot`,
+gRPC parity: `ListTwins`, `GetTwinUsage`, `GetTwin`, `GetTwinHistory`, `SyncTwin`,
+`PushTwinSnapshot`,
 `ImportTwinReplay` (proto **1.0.17**).
 
 ## Crate

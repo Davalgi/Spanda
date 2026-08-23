@@ -2,7 +2,8 @@
 
 ## NAME
 
-verify — Check hardware compatibility for a deploy target (not formal verification). Alias: spanda compatibility.
+verify — Check hardware compatibility for a deploy target (not formal verification). Alias: spanda
+compatibility.
 
 ## SYNOPSIS
 
@@ -12,7 +13,8 @@ spanda verify [--json] [--target <profile>] [--all-targets] [--simulate] <file.s
 
 ## DESCRIPTION
 
-Check hardware compatibility for a deploy target (not formal verification). Alias: spanda compatibility.
+Check hardware compatibility for a deploy target (not formal verification). Alias: spanda
+compatibility.
 
 ## OPTIONS
 
@@ -39,4 +41,5 @@ Hardware profile definitions in the program or `hardware/` package paths.
 
 ## SEE ALSO
 
-spanda-check(1), spanda-run(1), [verification-vocabulary.md](../verification-vocabulary.md), [spanda(1)](./spanda.md), [spanda-reference.md](../spanda-reference.md)
+spanda-check(1), spanda-run(1), [verification-vocabulary.md](../verification-vocabulary.md),
+[spanda(1)](./spanda.md), [spanda-reference.md](../spanda-reference.md)

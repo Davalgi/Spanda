@@ -226,10 +226,8 @@ mod tests {
         //
         // Example:
 
-        let policy = HomeostasisPolicy::from_declared_metrics(&[
-            "cpu_pct".into(),
-            "custom_metric".into(),
-        ]);
+        let policy =
+            HomeostasisPolicy::from_declared_metrics(&["cpu_pct".into(), "custom_metric".into()]);
         assert_eq!(policy.ranges.len(), 2);
         assert_eq!(policy.ranges[0].metric, "cpu_pct");
         assert_eq!(policy.ranges[0].max, 85.0);
@@ -251,6 +249,9 @@ mod tests {
         // Example:
 
         let policy = HomeostasisPolicy::from_declared_metrics(&[]);
-        assert_eq!(policy.ranges.len(), HomeostasisPolicy::platform_defaults().ranges.len());
+        assert_eq!(
+            policy.ranges.len(),
+            HomeostasisPolicy::platform_defaults().ranges.len()
+        );
     }
 }

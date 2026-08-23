@@ -63,8 +63,8 @@ pub use immunity::{
 pub use live_sensors::{merge_live_sensor_readings, register_live_sensor_supplier};
 pub use maintenance::{
     default_maintenance_window_path, list_maintenance_windows, load_maintenance_windows_from_disk,
-    persist_maintenance_windows_to_disk, set_maintenance_window, CalibrationWindow, LowActivityMode,
-    MaintenanceWindow, ScheduledRecovery, SleepMode, UpdateWindow,
+    persist_maintenance_windows_to_disk, set_maintenance_window, CalibrationWindow,
+    LowActivityMode, MaintenanceWindow, ScheduledRecovery, SleepMode, UpdateWindow,
 };
 pub use memory::{
     build_operational_memory_model, categorize_memory, enrich_entity_memory_refs,

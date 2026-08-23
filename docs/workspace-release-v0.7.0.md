@@ -1,6 +1,7 @@
 # Workspace release v0.7.0 — prep checklist
 
-**Status:** **Tagged and released** — `v0.7.0` pushed **2026-07-09** ([GitHub Release](https://github.com/Davalgi/Spanda/releases/tag/v0.7.0)).
+**Status:** **Tagged and released** — `v0.7.0` pushed **2026-07-09** ([GitHub
+Release](https://github.com/Davalgi/Spanda/releases/tag/v0.7.0)).
 
 | Stream | Version | Tag |
 |--------|---------|-----|
@@ -14,7 +15,8 @@
 ## Shipped in 0.7.0 (highlights)
 
 - **Autonomous Entity Mesh (Experimental)** — crate, CLI, REST/gRPC, SDK, Control Center tab
-- **Entity Mesh field pilot** — dedicated soak clock ([entity-mesh-field-pilot.md](./entity-mesh-field-pilot.md))
+- **Entity Mesh field pilot** — dedicated soak clock
+  ([entity-mesh-field-pilot.md](./entity-mesh-field-pilot.md))
 - **Cognitive & Resilience Architecture** — eleven domains, REST/gRPC, domain SDK clients
 - **Tiered CI** — Fast / Integration / Nightly
 - **Control Center auth hardening** — hashed API keys, session JWTs, OIDC SSO

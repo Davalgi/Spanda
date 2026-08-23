@@ -135,10 +135,7 @@ fn homeostasis_policy_for_state(state: &ControlCenterState) -> (HomeostasisPolic
             if names.is_empty() {
                 (HomeostasisPolicy::platform_defaults(), "platform_defaults")
             } else {
-                (
-                    HomeostasisPolicy::from_declared_metrics(&names),
-                    "program",
-                )
+                (HomeostasisPolicy::from_declared_metrics(&names), "program")
             }
         }
         None => (HomeostasisPolicy::platform_defaults(), "platform_defaults"),
@@ -164,12 +161,18 @@ fn attention_policy_for_state(state: &ControlCenterState) -> (AttentionPolicy, &
         Some(program) => {
             let names = attention_rule_names(&program);
             if names.is_empty() {
-                (AttentionPolicy::from_declared_rules(&[]), "platform_defaults")
+                (
+                    AttentionPolicy::from_declared_rules(&[]),
+                    "platform_defaults",
+                )
             } else {
                 (AttentionPolicy::from_declared_rules(&names), "program")
             }
         }
-        None => (AttentionPolicy::from_declared_rules(&[]), "platform_defaults"),
+        None => (
+            AttentionPolicy::from_declared_rules(&[]),
+            "platform_defaults",
+        ),
     }
 }
 

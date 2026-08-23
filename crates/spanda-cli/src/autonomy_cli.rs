@@ -5,6 +5,7 @@ use spanda_ast::nodes::Program;
 use spanda_ast::policy_extract::{attention_rule_names, homeostasis_metric_names};
 use spanda_autonomy::format::format_report;
 use spanda_autonomy::types::AutonomyReportFormat;
+use spanda_autonomy::types::AutonomySeverity;
 use spanda_autonomy::{
     analyze_alert_fatigue, apply_habituation, apply_sensitization, compute_attention_score,
     compute_recovery_confidence, evaluate_homeostasis, evaluate_quarantine_decision,
@@ -13,7 +14,6 @@ use spanda_autonomy::{
     HomeostasisPolicy, ImmunePolicy, RecoveryHistory, RepetitionPattern, SensitizationPolicy,
     SensorConfidence, StabilityMetric,
 };
-use spanda_autonomy::types::AutonomySeverity;
 use spanda_config::build_entity_registry;
 use spanda_lexer::tokenize;
 use spanda_parser::parse;
@@ -234,8 +234,18 @@ fn cmd_attention_check(args: &[String]) {
     let format = parse_format(args);
     let policy = attention_policy_from_args(args);
     let scores = vec![
-        compute_attention_score("e1", "routine_telemetry", EventPriority::Routine, AutonomySeverity::Info),
-        compute_attention_score("e2", "battery_low", EventPriority::Important, AutonomySeverity::High),
+        compute_attention_score(
+            "e1",
+            "routine_telemetry",
+            EventPriority::Routine,
+            AutonomySeverity::Info,
+        ),
+        compute_attention_score(
+            "e2",
+            "battery_low",
+            EventPriority::Important,
+            AutonomySeverity::High,
+        ),
         compute_attention_score(
             "e3",
             "emergency_stop",

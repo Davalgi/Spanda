@@ -390,7 +390,8 @@ network outage).
 
 Distinct from hardware `spanda verify` (prefer the alias `spanda compatibility`) — these are
 **runtime assertions** after behavior/task execution, not formal verification. Prefer `assert { }`
-in new code; `verify { }` remains accepted. See [verification-vocabulary.md](./verification-vocabulary.md).
+in new code; `verify { }` remains accepted. See
+[verification-vocabulary.md](./verification-vocabulary.md).
 
 ```spanda
 assert {
