@@ -44,30 +44,48 @@ pub fn is_loopback_bind(bind: &str) -> bool {
 /// Outcome of secret validation when the server may start.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct SecretCheck {
-    /// Non-fatal problems to print at startup.
+    /// Non-fatal problems to print at startup. Built only from constant text and bind
+    /// addresses — never from secret values.
     pub warnings: Vec<String>,
 }
 
-fn check_secret(name: &str, value: Option<&str>) -> Option<String> {
-    match value.map(str::trim) {
-        None | Some("") => Some(format!("{name} is not set")),
-        Some(secret) if secret.len() < MIN_SECRET_LEN => {
-            Some(format!("{name} is shorter than {MIN_SECRET_LEN} bytes"))
+/// Whether a configured secret is usable. Carries no part of the secret itself.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SecretStatus {
+    Ok,
+    Missing,
+    TooShort,
+}
+
+impl SecretStatus {
+    /// Classify a secret by presence and length only.
+    pub fn of(value: Option<&str>) -> Self {
+        match value.map(str::trim) {
+            None | Some("") => Self::Missing,
+            Some(secret) if secret.len() < MIN_SECRET_LEN => Self::TooShort,
+            Some(_) => Self::Ok,
         }
-        Some(_) => None,
+    }
+
+    fn describe(self, var: &'static str) -> Option<String> {
+        match self {
+            Self::Ok => None,
+            Self::Missing => Some(format!("{var} is not set")),
+            Self::TooShort => Some(format!("{var} is shorter than {MIN_SECRET_LEN} bytes")),
+        }
     }
 }
 
-/// Validate secrets for the given binds using explicit values (pure; used by tests).
-pub fn validate_secret_values(
+/// Validate secrets for the given binds from their statuses (pure; used by tests).
+pub fn validate_secret_statuses(
     binds: &[&str],
-    pepper: Option<&str>,
-    jwt_secret: Option<&str>,
+    pepper: SecretStatus,
+    jwt_secret: SecretStatus,
     allow_insecure: bool,
 ) -> Result<SecretCheck, String> {
     let problems: Vec<String> = [
-        check_secret(API_KEY_PEPPER_ENV, pepper),
-        check_secret(SESSION_JWT_SECRET_ENV, jwt_secret),
+        pepper.describe(API_KEY_PEPPER_ENV),
+        jwt_secret.describe(SESSION_JWT_SECRET_ENV),
     ]
     .into_iter()
     .flatten()
@@ -107,12 +125,13 @@ pub fn validate_secret_values(
 
 /// Validate secrets from the process environment for the given binds.
 pub fn validate_server_secrets(binds: &[&str]) -> Result<SecretCheck, String> {
-    let pepper = std::env::var(API_KEY_PEPPER_ENV).ok();
-    let jwt = std::env::var(SESSION_JWT_SECRET_ENV).ok();
+    // Reduce each secret to a status immediately so no secret value reaches messages.
+    let pepper = SecretStatus::of(std::env::var(API_KEY_PEPPER_ENV).ok().as_deref());
+    let jwt = SecretStatus::of(std::env::var(SESSION_JWT_SECRET_ENV).ok().as_deref());
     let allow = std::env::var(ALLOW_INSECURE_SECRETS_ENV)
         .map(|value| value == "1" || value.eq_ignore_ascii_case("true"))
         .unwrap_or(false);
-    validate_secret_values(binds, pepper.as_deref(), jwt.as_deref(), allow)
+    validate_secret_statuses(binds, pepper, jwt, allow)
 }
 
 /// Generate a URL-safe random token from `bytes` bytes of OS entropy.
@@ -136,6 +155,34 @@ mod tests {
     use super::*;
 
     const STRONG: &str = "0123456789abcdef0123456789abcdef";
+
+    fn validate_secret_values(
+        binds: &[&str],
+        pepper: Option<&str>,
+        jwt_secret: Option<&str>,
+        allow_insecure: bool,
+    ) -> Result<SecretCheck, String> {
+        validate_secret_statuses(
+            binds,
+            SecretStatus::of(pepper),
+            SecretStatus::of(jwt_secret),
+            allow_insecure,
+        )
+    }
+
+    #[test]
+    fn messages_never_contain_secret_values() {
+        let short = "tiny-secret-value";
+        let err =
+            validate_secret_values(&["0.0.0.0:8080"], Some(short), Some(short), false).unwrap_err();
+        assert!(!err.contains(short));
+        let check =
+            validate_secret_values(&["127.0.0.1:8080"], Some(short), Some(short), false).unwrap();
+        assert!(check
+            .warnings
+            .iter()
+            .all(|warning| !warning.contains(short)));
+    }
 
     #[test]
     fn loopback_detection() {
