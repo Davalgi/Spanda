@@ -9,9 +9,15 @@ Full runbook: [docs/hosted-twin-cloud.md](../../docs/hosted-twin-cloud.md) · Pr
 ```bash
 cd deploy/twin-cloud-hosted
 cp .env.example .env
-# Edit SPANDA_API_KEY and optional SPANDA_TENANT_ID
+# Fill SPANDA_API_KEY, SPANDA_API_KEY_PEPPER and SPANDA_SESSION_JWT_SECRET
+# (each: openssl rand -hex 32); optionally SPANDA_TENANT_ID
 docker compose up --build
 ```
+
+The server binds `0.0.0.0` in the container, so it **refuses to start** unless
+`SPANDA_API_KEY_PEPPER` and `SPANDA_SESSION_JWT_SECRET` are set to at least 32 bytes.
+Without them, session JWTs would be signed with a public default and could be forged.
+All `/v1/twins` reads require a Bearer token for this instance's tenant.
 
 Edge clients:
 
@@ -46,6 +52,8 @@ kubectl apply -f deploy/twin-cloud-hosted/k8s/service.yaml
 ```bash
 helm upgrade --install twin-cloud deploy/twin-cloud-hosted/helm/twin-cloud \
   --set apiKey="$SPANDA_API_KEY" \
+  --set apiKeyPepper="$(openssl rand -hex 32)" \
+  --set sessionJwtSecret="$(openssl rand -hex 32)" \
   --set tenantId=default
 ```
 

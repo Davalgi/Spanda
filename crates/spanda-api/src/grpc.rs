@@ -60,6 +60,24 @@ impl GrpcControlCenter {
         Ok(ctx)
     }
 
+    /// Authenticate a Twin Cloud read and reject anonymous or cross-tenant callers.
+    fn require_twin_read<T>(&self, request: &Request<T>) -> Result<Option<RbacContext>, Status> {
+        let ctx = self.rbac_from_request(request);
+        let guard = self
+            .state
+            .lock()
+            .map_err(|e| Status::internal(e.to_string()))?;
+        match crate::twin_cloud::check_twin_read(&guard, ctx.as_ref()) {
+            Ok(()) => Ok(ctx),
+            Err(crate::twin_cloud::TwinReadDenied::Unauthenticated) => {
+                Err(Status::unauthenticated("bearer token required"))
+            }
+            Err(crate::twin_cloud::TwinReadDenied::TenantMismatch) => {
+                Err(Status::permission_denied("tenant mismatch"))
+            }
+        }
+    }
+
     fn with_state<F>(&self, f: F) -> Result<JsonResponse, Status>
     where
         F: FnOnce(&crate::state::ControlCenterState) -> String,
@@ -2027,7 +2045,8 @@ impl ControlCenter for GrpcControlCenter {
 
     async fn list_twins(&self, request: Request<Empty>) -> Result<Response<JsonResponse>, Status> {
         self.guard_request(&request)?;
-        self.with_state(crate::twin_cloud::list_twins_json)
+        let ctx = self.require_twin_read(&request)?;
+        self.with_state(|state| crate::twin_cloud::list_twins_json(state, ctx.as_ref()))
             .map(Response::new)
     }
 
@@ -2036,7 +2055,8 @@ impl ControlCenter for GrpcControlCenter {
         request: Request<Empty>,
     ) -> Result<Response<JsonResponse>, Status> {
         self.guard_request(&request)?;
-        self.with_state(crate::twin_cloud::get_twin_usage_json)
+        let ctx = self.require_twin_read(&request)?;
+        self.with_state(|state| crate::twin_cloud::get_twin_usage_json(state, ctx.as_ref()))
             .map(Response::new)
     }
 
@@ -2045,8 +2065,9 @@ impl ControlCenter for GrpcControlCenter {
         request: Request<EntityIdRequest>,
     ) -> Result<Response<JsonResponse>, Status> {
         self.guard_request(&request)?;
+        let ctx = self.require_twin_read(&request)?;
         let twin_id = request.into_inner().entity_id;
-        self.with_state(|state| crate::twin_cloud::get_twin_json(state, &twin_id))
+        self.with_state(|state| crate::twin_cloud::get_twin_json(state, &twin_id, ctx.as_ref()))
             .map(Response::new)
     }
 
@@ -2055,9 +2076,12 @@ impl ControlCenter for GrpcControlCenter {
         request: Request<EntityIdRequest>,
     ) -> Result<Response<JsonResponse>, Status> {
         self.guard_request(&request)?;
+        let ctx = self.require_twin_read(&request)?;
         let twin_id = request.into_inner().entity_id;
-        self.with_state(|state| crate::twin_cloud::get_twin_history_json(state, &twin_id))
-            .map(Response::new)
+        self.with_state(|state| {
+            crate::twin_cloud::get_twin_history_json(state, &twin_id, ctx.as_ref())
+        })
+        .map(Response::new)
     }
 
     async fn sync_twin(

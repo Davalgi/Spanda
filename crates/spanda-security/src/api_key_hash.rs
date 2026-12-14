@@ -7,7 +7,9 @@ type HmacSha256 = Hmac<Sha256>;
 
 /// Return the pepper used to hash API key tokens.
 ///
-/// Set `SPANDA_API_KEY_PEPPER` in production. When unset, a dev-only default is used.
+/// Set `SPANDA_API_KEY_PEPPER` in production. When unset, a dev-only default (the state
+/// directory path) is used; `server_secrets::validate_server_secrets` refuses that
+/// fallback on non-loopback binds.
 pub fn api_key_pepper() -> String {
     std::env::var("SPANDA_API_KEY_PEPPER").unwrap_or_else(|_| {
         std::env::var("SPANDA_CONTROL_CENTER_STATE_DIR").unwrap_or_else(|_| ".spanda".into())

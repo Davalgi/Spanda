@@ -113,9 +113,11 @@ fn auth_oidc_callback(
     if request.code.trim().is_empty() {
         return bad_request("code required");
     }
+    // Operator sign-in only works while OIDC is enabled by an administrator.
     let userinfo = match crate::control_center_extras::oidc_exchange_code(
         request.code.trim(),
         request.state.as_deref(),
+        true,
     ) {
         Ok(info) => info,
         Err(error) => return bad_request(&error),
