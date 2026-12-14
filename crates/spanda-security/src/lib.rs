@@ -56,7 +56,7 @@ pub use runtime_bridge::SecurityBackedRuntime;
 pub use secret_vault::{ManagedSecretVault, SecretMetadata, SecretVaultBackend};
 pub use secrets::{SecretHandle, SecretSource, SecretStore};
 pub use secure_comm::{SecureEndpointRegistry, SecurePolicy};
-pub use server_secrets::{is_loopback_bind, validate_server_secrets, SecretCheck};
+pub use server_secrets::{check_exposed_bind_config, is_loopback_bind, BindConfigCheck};
 pub use session_token::{SessionClaims, SessionTokenIssuer};
 pub use signed::{Signature, SignedMessage};
 pub use tenant::{default_tenant_id, tenant_matches};

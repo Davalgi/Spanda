@@ -3,7 +3,7 @@
 //! A Control Center reachable from other hosts must not fall back to the
 //! well-known development pepper (the state directory path) or derive session
 //! JWT signing keys from it, because anyone could then mint administrator
-//! session tokens. `validate_server_secrets` refuses such configurations.
+//! session tokens. `check_exposed_bind_config` refuses such configurations.
 
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use base64::Engine;
@@ -43,7 +43,7 @@ pub fn is_loopback_bind(bind: &str) -> bool {
 
 /// Outcome of secret validation when the server may start.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct SecretCheck {
+pub struct BindConfigCheck {
     /// Non-fatal problems to print at startup. Built only from constant text and bind
     /// addresses — never from secret values.
     pub warnings: Vec<String>,
@@ -77,12 +77,12 @@ impl SecretStatus {
 }
 
 /// Validate secrets for the given binds from their statuses (pure; used by tests).
-pub fn validate_secret_statuses(
+pub fn evaluate_bind_config(
     binds: &[&str],
     pepper: SecretStatus,
     jwt_secret: SecretStatus,
     allow_insecure: bool,
-) -> Result<SecretCheck, String> {
+) -> Result<BindConfigCheck, String> {
     let problems: Vec<String> = [
         pepper.describe(API_KEY_PEPPER_ENV),
         jwt_secret.describe(SESSION_JWT_SECRET_ENV),
@@ -91,7 +91,7 @@ pub fn validate_secret_statuses(
     .flatten()
     .collect();
     if problems.is_empty() {
-        return Ok(SecretCheck::default());
+        return Ok(BindConfigCheck::default());
     }
     let exposed: Vec<&str> = binds
         .iter()
@@ -103,7 +103,7 @@ pub fn validate_secret_statuses(
             .into_iter()
             .map(|problem| format!("{problem} (acceptable for loopback-only development)"))
             .collect();
-        return Ok(SecretCheck { warnings });
+        return Ok(BindConfigCheck { warnings });
     }
     let detail = format!(
         "{} on non-loopback bind {}",
@@ -111,7 +111,7 @@ pub fn validate_secret_statuses(
         exposed.join(", ")
     );
     if allow_insecure {
-        return Ok(SecretCheck {
+        return Ok(BindConfigCheck {
             warnings: vec![format!(
                 "INSECURE: {detail}; continuing because {ALLOW_INSECURE_SECRETS_ENV}=1"
             )],
@@ -124,14 +124,14 @@ pub fn validate_secret_statuses(
 }
 
 /// Validate secrets from the process environment for the given binds.
-pub fn validate_server_secrets(binds: &[&str]) -> Result<SecretCheck, String> {
+pub fn check_exposed_bind_config(binds: &[&str]) -> Result<BindConfigCheck, String> {
     // Reduce each secret to a status immediately so no secret value reaches messages.
     let pepper = SecretStatus::of(std::env::var(API_KEY_PEPPER_ENV).ok().as_deref());
     let jwt = SecretStatus::of(std::env::var(SESSION_JWT_SECRET_ENV).ok().as_deref());
     let allow = std::env::var(ALLOW_INSECURE_SECRETS_ENV)
         .map(|value| value == "1" || value.eq_ignore_ascii_case("true"))
         .unwrap_or(false);
-    validate_secret_statuses(binds, pepper, jwt, allow)
+    evaluate_bind_config(binds, pepper, jwt, allow)
 }
 
 /// Generate a URL-safe random token from `bytes` bytes of OS entropy.
@@ -161,8 +161,8 @@ mod tests {
         pepper: Option<&str>,
         jwt_secret: Option<&str>,
         allow_insecure: bool,
-    ) -> Result<SecretCheck, String> {
-        validate_secret_statuses(
+    ) -> Result<BindConfigCheck, String> {
+        evaluate_bind_config(
             binds,
             SecretStatus::of(pepper),
             SecretStatus::of(jwt_secret),

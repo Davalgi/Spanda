@@ -42,9 +42,9 @@ pub fn run_control_center_server(options: &ControlCenterOptions) -> Result<(), S
     if let Some(grpc_bind) = options.grpc_bind.as_deref() {
         binds.push(grpc_bind);
     }
-    let secret_check = spanda_security::validate_server_secrets(&binds)?;
-    for warning in &secret_check.warnings {
-        eprintln!("  warning: {warning}");
+    let bind_check = spanda_security::check_exposed_bind_config(&binds)?;
+    for notice in &bind_check.warnings {
+        eprintln!("  warning: {notice}");
     }
 
     let state = shared_state();
