@@ -565,13 +565,13 @@ class SpandaClient:
         return self._request("GET", path)
 
     def list_twins(self) -> Any:
-        return self._request("GET", "/v1/twins")
+        return self._request("GET", "/v1/twins", auth=True)
 
     def get_twin_usage(self) -> Any:
-        return self._request("GET", "/v1/twins/usage")
+        return self._request("GET", "/v1/twins/usage", auth=True)
 
     def get_twin(self, twin_id: str) -> Any:
-        return self._request("GET", f"/v1/twins/{twin_id}")
+        return self._request("GET", f"/v1/twins/{twin_id}", auth=True)
 
     def sync_twin(self, *, twin_id: Optional[str] = None) -> Any:
         path = "/v1/twins/sync"
@@ -585,7 +585,7 @@ class SpandaClient:
         )
 
     def get_twin_history(self, twin_id: str) -> Any:
-        return self._request("GET", f"/v1/twins/{twin_id}/history")
+        return self._request("GET", f"/v1/twins/{twin_id}/history", auth=True)
 
     def import_twin_replay(
         self, *, program: str, twin_id: Optional[str] = None

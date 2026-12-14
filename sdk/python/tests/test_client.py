@@ -107,6 +107,27 @@ def test_get_twin_history_path():
     assert captured["path"] == "/v1/twins/patrol/history"
 
 
+def test_twin_reads_use_auth():
+    client = SpandaClient.local()
+    calls: list[tuple[str, bool]] = []
+
+    def fake_request(method, path, body=None, auth=False):
+        calls.append((path, auth))
+        return {}
+
+    client._request = fake_request  # type: ignore[method-assign]
+    client.list_twins()
+    client.get_twin_usage()
+    client.get_twin("patrol")
+    client.get_twin_history("patrol")
+    assert calls == [
+        ("/v1/twins", True),
+        ("/v1/twins/usage", True),
+        ("/v1/twins/patrol", True),
+        ("/v1/twins/patrol/history", True),
+    ]
+
+
 def test_import_twin_replay_uses_auth():
     client = SpandaClient.local()
     captured: dict[str, object] = {}
