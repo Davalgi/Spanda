@@ -68,8 +68,12 @@ export SPANDA_API_KEY_PEPPER="$(openssl rand -hex 32)"
 export SPANDA_SESSION_JWT_SECRET="$(openssl rand -hex 32)"   # recommended separate secret
 ```
 
-When unset, the pepper falls back to `SPANDA_CONTROL_CENTER_STATE_DIR` (or `.spanda`). Use
-explicit secrets in production.
+When unset, the pepper falls back to `SPANDA_CONTROL_CENTER_STATE_DIR` (or `.spanda`). That
+fallback is public, so it is **only allowed on loopback binds** (`127.0.0.1`, `::1`,
+`localhost`). `spanda control-center serve` **refuses to start** when the HTTP or gRPC bind is
+non-loopback and either `SPANDA_API_KEY_PEPPER` or `SPANDA_SESSION_JWT_SECRET` is unset or
+shorter than 32 bytes. For throwaway environments only, `SPANDA_ALLOW_INSECURE_DEFAULT_SECRETS=1`
+downgrades the refusal to a startup warning.
 
 ### Generate keys
 
@@ -89,7 +93,7 @@ After OIDC sign-in, the server issues an **HS256 JWT** usable as `Authorization:
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
-| `SPANDA_SESSION_JWT_SECRET` | falls back to pepper | JWT signing key |
+| `SPANDA_SESSION_JWT_SECRET` | explicit `SPANDA_API_KEY_PEPPER`, else a random per-process key (sessions end on restart); required on non-loopback binds | JWT signing key |
 | `SPANDA_SESSION_JWT_ISSUER` | `spanda-control-center` | `iss` claim |
 | `SPANDA_SESSION_TTL_SECS` | `900` (15 min) | Access token lifetime |
 | `SPANDA_SESSION_REFRESH_WINDOW_SECS` | `86400` | Refresh allowed after expiry |
@@ -112,6 +116,12 @@ After OIDC sign-in, the server issues an **HS256 JWT** usable as `Authorization:
 3. Operators use **Sign in with SSO** in the Control Center UI, or call the public auth routes below
 
 Redirect callback page: `/admin/oauth/oidc/callback` (PKCE, posts message to opener).
+
+Each authorize-url call creates a pending flow with a random `state` and PKCE verifier (S256),
+persisted in `admin-oidc.json`. The callback must present that `state`; it is accepted
+**once**, expires after 10 minutes, and its verifier and redirect URI are used for the token
+exchange. At most 32 flows are pending at a time (oldest dropped). The operator sign-in
+callback (`/v1/auth/oidc/callback`) is rejected while OIDC is disabled.
 
 ### Auth routes
 

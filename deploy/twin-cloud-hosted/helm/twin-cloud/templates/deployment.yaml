@@ -39,6 +39,16 @@ spec:
                 secretKeyRef:
                   name: {{ include "twin-cloud.fullname" . }}-api-key
                   key: SPANDA_API_KEY
+            - name: SPANDA_API_KEY_PEPPER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "twin-cloud.fullname" . }}-api-key
+                  key: SPANDA_API_KEY_PEPPER
+            - name: SPANDA_SESSION_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "twin-cloud.fullname" . }}-api-key
+                  key: SPANDA_SESSION_JWT_SECRET
           {{- if .Values.persistence.enabled }}
           volumeMounts:
             - name: state

@@ -128,9 +128,13 @@ fn runtime_state_persists_twin_cloud_snapshots() {
 
 #[test]
 fn twin_cloud_get_rejects_foreign_tenant_snapshot() {
-    let _guard = ENV_TEST_LOCK.lock().unwrap();
+    let _guard = ENV_TEST_LOCK
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
     std::env::set_var("SPANDA_TENANT_ID", "acme");
+    std::env::set_var("SPANDA_API_KEY", "twin-cloud-foreign-tenant");
     let mut state = ControlCenterState::new();
+    state.api_keys = ApiKeyStore::from_env_and_file();
     assert_eq!(state.tenant_id, "acme");
 
     // Seed a snapshot stamped for a different tenant (shared-store isolation case).
@@ -154,7 +158,7 @@ fn twin_cloud_get_rejects_foreign_tenant_snapshot() {
             method: "GET".into(),
             path: "/v1/twins/foreign-twin".into(),
             body: String::new(),
-            authorization: None,
+            authorization: Some("twin-cloud-foreign-tenant".into()),
         },
         "",
     );
@@ -167,11 +171,26 @@ fn twin_cloud_get_rejects_foreign_tenant_snapshot() {
             method: "GET".into(),
             path: "/v1/twins/foreign-twin/history".into(),
             body: String::new(),
-            authorization: None,
+            authorization: Some("twin-cloud-foreign-tenant".into()),
         },
         "",
     );
     assert_eq!(history_resp.status, 403, "{}", history_resp.body);
+
+    // Anonymous reads are rejected before any tenant lookup.
+    let (anon_resp, _) = handle_request(
+        &mut state,
+        &HttpRequest {
+            method: "GET".into(),
+            path: "/v1/twins/foreign-twin".into(),
+            body: String::new(),
+            authorization: None,
+        },
+        "",
+    );
+    // Assert on content rather than echoing the response body into test output.
+    assert_eq!(anon_resp.status, 401);
+    assert!(anon_resp.body.contains("unauthorized"));
 }
 
 #[test]
@@ -218,7 +237,7 @@ fn twin_cloud_push_forces_instance_tenant_id() {
             method: "GET".into(),
             path: "/v1/twins/usage".into(),
             body: String::new(),
-            authorization: None,
+            authorization: Some("twin-cloud-force-tenant".into()),
         },
         "",
     );

@@ -966,12 +966,12 @@ impl SpandaClient {
 
     /// List Twin Cloud mission twin snapshots (`GET /v1/twins`).
     pub fn list_twins(&self) -> SpandaResult<Value> {
-        self.request("GET", "/v1/twins", None, false)
+        self.request("GET", "/v1/twins", None, true)
     }
 
     /// Per-tenant Twin Cloud usage meters (`GET /v1/twins/usage`).
     pub fn get_twin_usage(&self) -> SpandaResult<Value> {
-        self.request("GET", "/v1/twins/usage", None, false)
+        self.request("GET", "/v1/twins/usage", None, true)
     }
 
     /// Fetch latest Twin Cloud snapshot (`GET /v1/twins/{id}`).
@@ -980,7 +980,7 @@ impl SpandaClient {
             "GET",
             &format!("/v1/twins/{}", Self::encode_query_component(twin_id)),
             None,
-            false,
+            true,
         )
     }
 
@@ -1018,7 +1018,7 @@ impl SpandaClient {
                 Self::encode_query_component(twin_id)
             ),
             None,
-            false,
+            true,
         )
     }
 

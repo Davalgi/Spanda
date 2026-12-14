@@ -53,7 +53,9 @@ spanda twin cloud push patrol.sd
 | Variable | Purpose |
 |----------|---------|
 | `SPANDA_CONTROL_CENTER_STATE_DIR` | Persistent twin store (`control-center-twins.json`) |
-| `SPANDA_API_KEY` / `SPANDA_API_KEYS_FILE` | Bearer auth for mutations |
+| `SPANDA_API_KEY` / `SPANDA_API_KEYS_FILE` | Bearer auth for mutations **and all `/v1/twins` reads** (tenant must match) |
+| `SPANDA_API_KEY_PEPPER` | **Required** on non-loopback binds (≥ 32 bytes) — API key hash pepper |
+| `SPANDA_SESSION_JWT_SECRET` | **Required** on non-loopback binds (≥ 32 bytes) — session JWT signing key |
 | `SPANDA_TENANT_ID` | Default tenant for this instance |
 | `SPANDA_TWIN_CLOUD_URL` | Edge/client base URL (client-side) |
 | `SPANDA_TWIN_CLOUD_API_KEY` | Edge/client Bearer token |

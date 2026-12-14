@@ -683,15 +683,20 @@ export class SpandaClient {
   }
 
   async listTwins(): Promise<JsonValue> {
-    return this.request("GET", "/v1/twins");
+    return this.request("GET", "/v1/twins", undefined, true);
   }
 
   async getTwinUsage(): Promise<JsonValue> {
-    return this.request("GET", "/v1/twins/usage");
+    return this.request("GET", "/v1/twins/usage", undefined, true);
   }
 
   async getTwin(twinId: string): Promise<JsonValue> {
-    return this.request("GET", `/v1/twins/${encodeURIComponent(twinId)}`);
+    return this.request(
+      "GET",
+      `/v1/twins/${encodeURIComponent(twinId)}`,
+      undefined,
+      true,
+    );
   }
 
   async syncTwin(twinId?: string): Promise<JsonValue> {
@@ -709,7 +714,12 @@ export class SpandaClient {
   }
 
   async getTwinHistory(twinId: string): Promise<JsonValue> {
-    return this.request("GET", `/v1/twins/${encodeURIComponent(twinId)}/history`);
+    return this.request(
+      "GET",
+      `/v1/twins/${encodeURIComponent(twinId)}/history`,
+      undefined,
+      true,
+    );
   }
 
   async importTwinReplay(

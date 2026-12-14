@@ -9,6 +9,8 @@ services:
       - "${TWIN_CLOUD_HTTP_PORT:-8080}:8080"
     environment:
       SPANDA_API_KEY: ${SPANDA_API_KEY:?set SPANDA_API_KEY in .env}
+      SPANDA_API_KEY_PEPPER: ${SPANDA_API_KEY_PEPPER:?set SPANDA_API_KEY_PEPPER in .env (openssl rand -hex 32)}
+      SPANDA_SESSION_JWT_SECRET: ${SPANDA_SESSION_JWT_SECRET:?set SPANDA_SESSION_JWT_SECRET in .env (openssl rand -hex 32)}
       SPANDA_TENANT_ID: ${SPANDA_TENANT_ID:-default}
       SPANDA_CONTROL_CENTER_STATE_DIR: /var/lib/spanda
     volumes:

@@ -1004,19 +1004,32 @@ async fn grpc_twin_cloud_endpoints_with_patrol_program() {
     let grpc_bind = spawn_control_center(options);
     let mut client = connect(&grpc_bind).await;
 
-    let list = client
+    // Anonymous twin reads are rejected over gRPC as well as REST.
+    let anonymous = client
         .list_twins(Empty {})
+        .await
+        .expect_err("anonymous list twins must fail");
+    assert_eq!(anonymous.code(), tonic::Code::Unauthenticated);
+
+    let auth_header =
+        tonic::metadata::MetadataValue::try_from("Bearer grpc-twin-cloud-key").unwrap();
+    let mut list_req = tonic::Request::new(Empty {});
+    list_req
+        .metadata_mut()
+        .insert("authorization", auth_header.clone());
+    let list = client
+        .list_twins(list_req)
         .await
         .expect("list twins")
         .into_inner();
     assert!(list.json.contains("twins"));
 
-    let auth_header =
-        tonic::metadata::MetadataValue::try_from("Bearer grpc-twin-cloud-key").unwrap();
     let mut sync_req = tonic::Request::new(QueryRequest {
         query: String::new(),
     });
-    sync_req.metadata_mut().insert("authorization", auth_header);
+    sync_req
+        .metadata_mut()
+        .insert("authorization", auth_header.clone());
     let synced = client
         .sync_twin(sync_req)
         .await
@@ -1024,10 +1037,14 @@ async fn grpc_twin_cloud_endpoints_with_patrol_program() {
         .into_inner();
     assert!(synced.json.contains("patrol"));
 
+    let mut history_req = tonic::Request::new(EntityIdRequest {
+        entity_id: "patrol".into(),
+    });
+    history_req
+        .metadata_mut()
+        .insert("authorization", auth_header);
     let history = client
-        .get_twin_history(EntityIdRequest {
-            entity_id: "patrol".into(),
-        })
+        .get_twin_history(history_req)
         .await
         .expect("twin history")
         .into_inner();

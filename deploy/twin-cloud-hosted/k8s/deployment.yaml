@@ -40,6 +40,16 @@ spec:
                 secretKeyRef:
                   name: twin-cloud-api-key
                   key: SPANDA_API_KEY
+            - name: SPANDA_API_KEY_PEPPER
+              valueFrom:
+                secretKeyRef:
+                  name: twin-cloud-api-key
+                  key: SPANDA_API_KEY_PEPPER
+            - name: SPANDA_SESSION_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: twin-cloud-api-key
+                  key: SPANDA_SESSION_JWT_SECRET
           volumeMounts:
             - name: state
               mountPath: /var/lib/spanda

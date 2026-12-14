@@ -132,6 +132,30 @@ describe("SpandaClient", () => {
     await client.getTwinHistory("patrol");
     expect(captured).toBe("/v1/twins/patrol/history");
   });
+
+  it("twin reads send auth", async () => {
+    const client = SpandaClient.local();
+    const calls: Array<[string, boolean]> = [];
+    (client as unknown as { request: typeof client["request"] }).request = async (
+      _method,
+      path,
+      _body,
+      useAuth,
+    ) => {
+      calls.push([path, useAuth ?? false]);
+      return {};
+    };
+    await client.listTwins();
+    await client.getTwinUsage();
+    await client.getTwin("patrol");
+    await client.getTwinHistory("patrol");
+    expect(calls).toEqual([
+      ["/v1/twins", true],
+      ["/v1/twins/usage", true],
+      ["/v1/twins/patrol", true],
+      ["/v1/twins/patrol/history", true],
+    ]);
+  });
 });
 
 describe("ReadinessReport", () => {

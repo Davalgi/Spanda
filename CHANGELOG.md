@@ -17,6 +17,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   CI Integration runs `scripts/llvm_golden_path.sh`, which now also checks this dispatch.
 - **Dependencies:** `h2` 0.4.15 → 0.4.21 and `rustls` 0.23.40 → 0.23.49 (RustSec advisories). TLS
   configs in `spanda-deploy-http` and `spanda-transport` now name the `ring` provider explicitly.
+- Control Center refuses to start on a non-loopback HTTP or gRPC bind unless
+  `SPANDA_API_KEY_PEPPER` and `SPANDA_SESSION_JWT_SECRET` are set (≥ 32 bytes); session JWTs
+  are no longer signed with the public state-directory fallback (random per-process key when
+  unset). Escape hatch for throwaway environments: `SPANDA_ALLOW_INSECURE_DEFAULT_SECRETS=1`.
+- `/v1/twins` reads (REST and gRPC `ListTwins`, `GetTwinUsage`, `GetTwin`, `GetTwinHistory`)
+  require an authenticated principal of the instance tenant.
+- OIDC: random one-time `state` (required, 10-minute expiry), PKCE verifier
+  persisted per flow and always sent; operator sign-in callback rejected while OIDC is disabled.
+  Slack OAuth callback now requires the issued `state` and consumes it once.
+- Hosted Twin Cloud Helm, k8s and compose manifests now require the API key, pepper and JWT
+  secret instead of shipping a default key.
 
 ### Changed
 

@@ -37,6 +37,16 @@ impl Default for ControlCenterOptions {
 
 /// Run the Control Center API until interrupted or `--once` is set.
 pub fn run_control_center_server(options: &ControlCenterOptions) -> Result<(), String> {
+    // Refuse to expose the API with forgeable session keys or a public hashing pepper.
+    let mut binds = vec![options.bind.as_str()];
+    if let Some(grpc_bind) = options.grpc_bind.as_deref() {
+        binds.push(grpc_bind);
+    }
+    let bind_check = spanda_security::check_exposed_bind_config(&binds)?;
+    for notice in &bind_check.warnings {
+        eprintln!("  warning: {notice}");
+    }
+
     let state = shared_state();
     {
         let mut guard = state.lock().map_err(|e| e.to_string())?;

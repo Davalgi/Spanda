@@ -22,6 +22,16 @@ pub fn route_twin_cloud(
     body: &str,
     ctx: Option<&RbacContext>,
 ) -> Option<HttpResponse> {
+    // Twin snapshots carry mission data: every read needs an authenticated,
+    // tenant-matched principal regardless of SPANDA_API_REQUIRE_AUTH_READS.
+    if path != "/v1/twins" && !path.starts_with("/v1/twins/") {
+        return None;
+    }
+    if method == "GET" {
+        if let Err(response) = ensure_twin_read(state, ctx) {
+            return Some(response);
+        }
+    }
     // Dispatch list and usage before path-parameter routes.
     if path == "/v1/twins" && method == "GET" {
         return Some(list_twins(state));
@@ -50,11 +60,55 @@ pub fn route_twin_cloud(
     None
 }
 
-pub fn list_twins_json(state: &ControlCenterState) -> String {
-    list_twins(state).body
+/// Why a twin read was rejected.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TwinReadDenied {
+    Unauthenticated,
+    TenantMismatch,
 }
 
-pub fn get_twin_usage_json(state: &ControlCenterState) -> String {
+/// Check that a twin read comes from an authenticated principal of this instance's tenant.
+pub fn check_twin_read(
+    state: &ControlCenterState,
+    ctx: Option<&RbacContext>,
+) -> Result<(), TwinReadDenied> {
+    let Some(context) = ctx else {
+        spanda_security::record_auth_failed("twin_read_requires_auth", None);
+        return Err(TwinReadDenied::Unauthenticated);
+    };
+    if !spanda_security::tenant_matches(&state.tenant_id, &context.tenant_id) {
+        return Err(TwinReadDenied::TenantMismatch);
+    }
+    Ok(())
+}
+
+fn ensure_twin_read(
+    state: &ControlCenterState,
+    ctx: Option<&RbacContext>,
+) -> Result<(), HttpResponse> {
+    check_twin_read(state, ctx).map_err(|denied| match denied {
+        TwinReadDenied::Unauthenticated => unauthorized(),
+        TwinReadDenied::TenantMismatch => tenant_forbidden(),
+    })
+}
+
+/// Run a twin read for gRPC callers after the same auth checks as REST.
+fn guarded_read(
+    state: &ControlCenterState,
+    ctx: Option<&RbacContext>,
+    read: impl FnOnce(&ControlCenterState) -> HttpResponse,
+) -> String {
+    match ensure_twin_read(state, ctx) {
+        Ok(()) => read(state).body,
+        Err(response) => response.body,
+    }
+}
+
+pub fn list_twins_json(state: &ControlCenterState, ctx: Option<&RbacContext>) -> String {
+    guarded_read(state, ctx, list_twins)
+}
+
+pub fn get_twin_usage_json(state: &ControlCenterState, ctx: Option<&RbacContext>) -> String {
     // Serialize Twin Cloud usage meters for REST and gRPC callers.
     //
     // Parameters:
@@ -67,17 +121,25 @@ pub fn get_twin_usage_json(state: &ControlCenterState) -> String {
     // None.
     //
     // Example:
-    // let json = get_twin_usage_json(&state);
+    // let json = get_twin_usage_json(&state, ctx.as_ref());
 
-    get_usage(state).body
+    guarded_read(state, ctx, get_usage)
 }
 
-pub fn get_twin_json(state: &ControlCenterState, twin_id: &str) -> String {
-    get_twin(state, twin_id).body
+pub fn get_twin_json(
+    state: &ControlCenterState,
+    twin_id: &str,
+    ctx: Option<&RbacContext>,
+) -> String {
+    guarded_read(state, ctx, |state| get_twin(state, twin_id))
 }
 
-pub fn get_twin_history_json(state: &ControlCenterState, twin_id: &str) -> String {
-    get_twin_history(state, twin_id).body
+pub fn get_twin_history_json(
+    state: &ControlCenterState,
+    twin_id: &str,
+    ctx: Option<&RbacContext>,
+) -> String {
+    guarded_read(state, ctx, |state| get_twin_history(state, twin_id))
 }
 
 pub fn sync_twin_json(
@@ -368,5 +430,52 @@ mod tests {
         assert!(json["snapshot_count"].as_u64().unwrap() >= 1);
         assert_eq!(json["sync_count"], 1);
         assert_eq!(json["history_count"], 1);
+    }
+
+    fn get(state: &mut ControlCenterState, path: &str, ctx: Option<&RbacContext>) -> u16 {
+        route_twin_cloud(state, path, "GET", "", "", ctx)
+            .expect("twin route")
+            .status
+    }
+
+    #[test]
+    fn twin_cloud_reads_require_authentication() {
+        let mut state = ControlCenterState::new();
+        state.program_path = Some(patrol_program());
+        state.api_keys = operator_store("twin-cloud-read-test");
+        let ctx = state
+            .api_keys
+            .authenticate(Some("twin-cloud-read-test"))
+            .expect("auth ctx");
+        assert_eq!(sync_twin(&mut state, "", Some(&ctx)).status, 200);
+        for path in [
+            "/v1/twins",
+            "/v1/twins/usage",
+            "/v1/twins/patrol",
+            "/v1/twins/patrol/history",
+        ] {
+            assert_eq!(get(&mut state, path, None), 401, "{path} without auth");
+            assert_eq!(get(&mut state, path, Some(&ctx)), 200, "{path} with auth");
+        }
+        let json: serde_json::Value = serde_json::from_str(&list_twins_json(&state, None)).unwrap();
+        assert_eq!(json["ok"], false);
+    }
+
+    #[test]
+    fn twin_cloud_reads_reject_other_tenants() {
+        let mut state = ControlCenterState::new();
+        let other = RbacContext::api_key("intruder", Role::Administrator, "other-tenant");
+        assert_eq!(get(&mut state, "/v1/twins", Some(&other)), 403);
+        assert_eq!(
+            check_twin_read(&state, Some(&other)),
+            Err(TwinReadDenied::TenantMismatch)
+        );
+    }
+
+    #[test]
+    fn non_twin_paths_are_not_routed() {
+        let mut state = ControlCenterState::new();
+        assert!(route_twin_cloud(&mut state, "/v1/twinsx", "GET", "", "", None).is_none());
+        assert!(route_twin_cloud(&mut state, "/v1/humans/twins", "GET", "", "", None).is_none());
     }
 }

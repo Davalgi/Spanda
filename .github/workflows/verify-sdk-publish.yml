@@ -18,6 +18,11 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      # The web package imports the gitignored spanda_wasm_bg.wasm, so build it first
+      # (same steps as publish-npm-web.yml).
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
@@ -25,5 +30,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install wasm-pack
+        run: curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
+      - name: Build WASM for web package
+        run: ./scripts/build-wasm.sh
       - run: npm ci
       - run: ./scripts/verify_sdk_publish_ready.sh
