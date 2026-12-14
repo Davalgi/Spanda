@@ -155,6 +155,24 @@ jobs:
       - run: cargo test -p spanda-policy --test property_policy
       - run: cargo test -p spanda-capability --test property_registry
 
+  llvm-golden-path:
+    needs: prepare-spanda
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: ./.github/actions/setup-rust
+      - uses: ./.github/actions/with-spanda-bin
+        with:
+          build-if-missing: "false"
+      - name: Install clang
+        run: sudo apt-get update && sudo apt-get install -y clang
+      - run: |
+          chmod +x scripts/llvm_golden_path.sh
+          SPANDA_BIN=${{ github.workspace }}/target/release/spanda ./scripts/llvm_golden_path.sh
+
   robotics-golden-path:
     needs: prepare-spanda
     runs-on: ubuntu-latest

@@ -139,11 +139,22 @@ pub fn build_client_config(cert_path: &str, key_path: &str) -> Result<Arc<Client
     let key = load_pem_key(key_path)?;
     let mut roots = RootCertStore::empty();
     roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
-    let config = ClientConfig::builder()
+    let config = ClientConfig::builder_with_provider(tls_crypto_provider())
+        .with_safe_default_protocol_versions()
+        .map_err(|e| format!("client TLS config: {e}"))?
         .with_root_certificates(roots)
         .with_client_auth_cert(certs, key)
         .map_err(|e| format!("client auth config: {e}"))?;
     Ok(Arc::new(config))
+}
+
+/// TLS crypto provider (ring, the only backend this crate enables).
+///
+/// rustls 0.23.49 deprecates ring because it lacks post-quantum key exchange.
+/// Moving to aws-lc-rs is tracked separately; until then keep ring explicitly.
+#[allow(deprecated)]
+fn tls_crypto_provider() -> Arc<rustls::crypto::CryptoProvider> {
+    Arc::new(rustls::crypto::ring::default_provider())
 }
 
 fn complete_handshake(conn: &mut ClientConnection, tcp: &mut TcpStream) -> Result<(), String> {

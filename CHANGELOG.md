@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **Native runtime no longer skips enforcement:** `spanda run`/`sim` in `auto` mode now falls back to
+  the interpreter whenever certification, policy, kill-switch, secure mode, fault injection,
+  recording/trace/twin export, telemetry persistence, simulation inputs or project modules are
+  requested. `--runtime native` with any of these is an error instead of silently ignoring them.
+  Native builds now use a per-run temp directory instead of a shared `target/spanda-native` binary.
+  CI Integration runs `scripts/llvm_golden_path.sh`, which now also checks this dispatch.
+- **Dependencies:** `h2` 0.4.15 → 0.4.21 and `rustls` 0.23.40 → 0.23.49 (RustSec advisories). TLS
+  configs in `spanda-deploy-http` and `spanda-transport` now name the `ring` provider explicitly.
+
 ### Changed
 
 - **Control Center honesty pass:** Cognitive & Resilience no longer presents catalog reflex rows as
