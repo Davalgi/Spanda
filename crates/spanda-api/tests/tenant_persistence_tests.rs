@@ -188,7 +188,9 @@ fn twin_cloud_get_rejects_foreign_tenant_snapshot() {
         },
         "",
     );
-    assert_eq!(anon_resp.status, 401, "{}", anon_resp.body);
+    // Assert on content rather than echoing the response body into test output.
+    assert_eq!(anon_resp.status, 401);
+    assert!(anon_resp.body.contains("unauthorized"));
 }
 
 #[test]
