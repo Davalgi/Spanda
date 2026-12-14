@@ -57,8 +57,17 @@ curl -sf -X POST "$BASE/v1/twins/sync" \
   -H 'Content-Type: application/json' \
   -H "Authorization: Bearer ${SPANDA_API_KEY}" \
   -d '{}' >/dev/null
-curl -sf "$BASE/v1/twins/patrol/history" | grep -q '"snapshots"'
-curl -sf "$BASE/v1/twins/patrol" | grep -q '"mission_twin"'
+curl -sf -H "Authorization: Bearer ${SPANDA_API_KEY}" "$BASE/v1/twins/patrol/history" | grep -q '"snapshots"'
+curl -sf -H "Authorization: Bearer ${SPANDA_API_KEY}" "$BASE/v1/twins/patrol" | grep -q '"mission_twin"'
+
+echo "== Anonymous twin reads are rejected =="
+for path in /v1/twins /v1/twins/usage /v1/twins/patrol /v1/twins/patrol/history; do
+  anon_status="$(curl -s -o /dev/null -w '%{http_code}' "$BASE$path")"
+  if [[ "$anon_status" != "401" ]]; then
+    echo "expected 401 for anonymous GET $path, got $anon_status" >&2
+    exit 1
+  fi
+done
 
 echo "== Restart Control Center and verify persisted twin =="
 cc_smoke_stop_listener

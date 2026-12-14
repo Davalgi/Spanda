@@ -331,10 +331,65 @@ struct AdminOidcConfig {
     last_sync_at: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     redirect_uri: Option<String>,
+    // Legacy `oauth_state` / `oauth_code_verifier` keys in older files are ignored.
+    /// In-flight authorization requests keyed by random `state` (one-time, expiring).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pending_flows: Vec<PendingOAuthFlow>,
+}
+
+/// Lifetime of an unfinished OAuth authorization request.
+const OAUTH_FLOW_TTL_MS: f64 = 10.0 * 60.0 * 1000.0;
+/// Maximum concurrent unfinished OAuth requests kept per provider.
+const OAUTH_MAX_PENDING_FLOWS: usize = 32;
+
+/// One in-flight OAuth authorization request.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+struct PendingOAuthFlow {
+    state: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    oauth_state: Option<String>,
-    #[serde(default, skip_serializing)]
-    oauth_code_verifier: Option<String>,
+    code_verifier: Option<String>,
+    redirect_uri: String,
+    created_at_ms: f64,
+}
+
+/// Drop expired flows and keep at most `OAUTH_MAX_PENDING_FLOWS - 1` so one can be added.
+fn prune_pending_flows(flows: &mut Vec<PendingOAuthFlow>, now: f64) {
+    flows.retain(|flow| now - flow.created_at_ms <= OAUTH_FLOW_TTL_MS && flow.created_at_ms <= now);
+    flows.sort_by(|left, right| {
+        left.created_at_ms
+            .partial_cmp(&right.created_at_ms)
+            .unwrap_or(std::cmp::Ordering::Equal)
+    });
+    while flows.len() >= OAUTH_MAX_PENDING_FLOWS {
+        flows.remove(0);
+    }
+}
+
+/// Remove and return the pending flow matching `state_param`; rejects missing, unknown,
+/// reused, or expired state values.
+fn take_pending_flow(
+    flows: &mut Vec<PendingOAuthFlow>,
+    state_param: Option<&str>,
+    now: f64,
+) -> Result<PendingOAuthFlow, String> {
+    let presented = state_param
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .ok_or_else(|| "oauth state required".to_string())?;
+    let index = flows
+        .iter()
+        .position(|flow| {
+            spanda_security::api_key_hash::constant_time_eq(
+                flow.state.as_bytes(),
+                presented.as_bytes(),
+            )
+        })
+        .ok_or_else(|| "oauth state mismatch".to_string())?;
+    let flow = flows.remove(index);
+    if now - flow.created_at_ms > OAUTH_FLOW_TTL_MS || flow.created_at_ms > now {
+        return Err("oauth state expired".into());
+    }
+    Ok(flow)
 }
 
 fn admin_oidc_path() -> PathBuf {
@@ -387,15 +442,13 @@ fn url_encode_component(value: &str) -> String {
 }
 
 fn fresh_oauth_state() -> String {
-    format!("spanda-{:x}", now_ms() as u128)
+    // Unguessable state binds the callback to the browser that started the flow.
+    spanda_security::server_secrets::random_url_token(32)
 }
 
 fn pkce_verifier() -> String {
-    format!(
-        "spanda-pkce-{:x}-{:x}",
-        now_ms() as u128,
-        std::process::id() as u128
-    )
+    // RFC 7636: 43-128 unreserved characters; 48 random bytes encode to 64.
+    spanda_security::server_secrets::random_url_token(48)
 }
 
 fn pkce_challenge(verifier: &str) -> String {
@@ -516,9 +569,14 @@ pub fn oidc_build_authorize_url(
     let state = fresh_oauth_state();
     let verifier = pkce_verifier();
     let challenge = pkce_challenge(&verifier);
-    config.oauth_state = Some(state.clone());
-    config.oauth_code_verifier = Some(verifier);
-    config.redirect_uri = Some(redirect.clone());
+    let now = now_ms();
+    prune_pending_flows(&mut config.pending_flows, now);
+    config.pending_flows.push(PendingOAuthFlow {
+        state: state.clone(),
+        code_verifier: Some(verifier),
+        redirect_uri: redirect.clone(),
+        created_at_ms: now,
+    });
     persist_admin_oidc(&config)?;
     Ok(serde_json::json!({
         "version": API_VERSION,
@@ -537,17 +595,19 @@ pub fn oidc_build_authorize_url(
     }))
 }
 
-/// Exchange an OIDC authorization code for userinfo and clear ephemeral OAuth state.
+/// Exchange an OIDC authorization code for userinfo, consuming its one-time OAuth state.
 pub fn oidc_exchange_code(
     code: &str,
     state_param: Option<&str>,
+    require_enabled: bool,
 ) -> Result<serde_json::Value, String> {
     let mut config = load_admin_oidc();
-    if let Some(expected) = config.oauth_state.as_deref() {
-        if state_param != Some(expected) {
-            return Err("oauth state mismatch".into());
-        }
+    if require_enabled && !config.enabled {
+        return Err("oidc not enabled".into());
     }
+    // Consume the flow before any network call so a state value works exactly once.
+    let flow = take_pending_flow(&mut config.pending_flows, state_param, now_ms())?;
+    persist_admin_oidc(&config)?;
     let Some(issuer) = config.issuer.as_deref() else {
         return Err("issuer not configured".into());
     };
@@ -557,11 +617,8 @@ pub fn oidc_exchange_code(
     let Some(client_secret) = config.client_secret.as_deref() else {
         return Err("client_secret not configured".into());
     };
-    let redirect_uri = config
-        .redirect_uri
-        .clone()
-        .or_else(|| std::env::var("SPANDA_OIDC_REDIRECT_URI").ok())
-        .unwrap_or_else(|| "http://127.0.0.1:8080/admin/oauth/oidc/callback".into());
+    // The token request must repeat the redirect_uri used for this authorization.
+    let redirect_uri = flow.redirect_uri.clone();
     let discovery = fetch_oidc_discovery(issuer)
         .ok_or_else(|| "failed to fetch discovery document".to_string())?;
     let token_endpoint = discovery
@@ -578,10 +635,12 @@ pub fn oidc_exchange_code(
         url_encode_component(client_id),
         url_encode_component(client_secret),
     );
-    if let Some(verifier) = config.oauth_code_verifier.as_deref() {
-        form.push_str("&code_verifier=");
-        form.push_str(&url_encode_component(verifier));
-    }
+    let verifier = flow
+        .code_verifier
+        .as_deref()
+        .ok_or_else(|| "pkce verifier missing for oauth state".to_string())?;
+    form.push_str("&code_verifier=");
+    form.push_str(&url_encode_component(verifier));
     let token_response = ureq::post(token_endpoint)
         .set("Content-Type", "application/x-www-form-urlencoded")
         .send_string(&form)
@@ -612,8 +671,7 @@ pub fn oidc_exchange_code(
             .and_then(|body| serde_json::from_str(&body).ok())
             .unwrap_or_else(|| serde_json::json!({}))
     };
-    config.oauth_state = None;
-    config.oauth_code_verifier = None;
+    let mut config = load_admin_oidc();
     config.last_sync_at = Some(now_ms());
     persist_admin_oidc(&config)?;
     Ok(userinfo)
@@ -845,7 +903,7 @@ pub fn admin_oidc_oauth_callback(
     if request.code.trim().is_empty() {
         return bad_request("code required");
     }
-    let userinfo = match oidc_exchange_code(request.code.trim(), request.state.as_deref()) {
+    let userinfo = match oidc_exchange_code(request.code.trim(), request.state.as_deref(), false) {
         Ok(info) => info,
         Err(error) => return bad_request(&error),
     };
@@ -1142,10 +1200,21 @@ pub fn admin_slack_oauth_callback(body: &str, ctx: Option<&RbacContext>) -> Http
         return bad_request("code required");
     }
     let mut config = load_admin_slack();
-    if let Some(expected) = config.oauth_state.as_deref() {
-        if request.state.as_deref() != Some(expected) {
-            return bad_request("oauth state mismatch");
-        }
+    // Require the state issued by authorize-url; a missing or cleared state is a mismatch.
+    let state_ok = match (config.oauth_state.as_deref(), request.state.as_deref()) {
+        (Some(expected), Some(presented)) => spanda_security::api_key_hash::constant_time_eq(
+            expected.as_bytes(),
+            presented.trim().as_bytes(),
+        ),
+        _ => false,
+    };
+    if !state_ok {
+        return bad_request("oauth state mismatch");
+    }
+    // One-time use: clear before exchanging the code.
+    config.oauth_state = None;
+    if let Err(error) = persist_admin_slack(&config) {
+        return bad_request(&error);
     }
     let Some(client_id) = config.oauth_client_id.as_deref() else {
         return bad_request("oauth_client_id not configured");
@@ -1370,4 +1439,79 @@ pub fn deploy_gate_json(state: &ControlCenterState) -> HttpResponse {
         "checklist": checklist,
         "gates": gate_report,
     }))
+}
+
+#[cfg(test)]
+mod oauth_flow_tests {
+    use super::*;
+
+    fn flow(state: &str, created_at_ms: f64) -> PendingOAuthFlow {
+        PendingOAuthFlow {
+            state: state.into(),
+            code_verifier: Some("verifier".into()),
+            redirect_uri: "https://cc.example/cb".into(),
+            created_at_ms,
+        }
+    }
+
+    #[test]
+    fn state_is_required_and_must_match() {
+        let mut flows = vec![flow("abc", 1_000.0)];
+        assert!(take_pending_flow(&mut flows, None, 2_000.0).is_err());
+        assert!(take_pending_flow(&mut flows, Some(""), 2_000.0).is_err());
+        assert!(take_pending_flow(&mut flows, Some("wrong"), 2_000.0).is_err());
+        assert_eq!(flows.len(), 1);
+    }
+
+    #[test]
+    fn state_is_one_time_and_keeps_verifier() {
+        let mut flows = vec![flow("abc", 1_000.0), flow("def", 1_500.0)];
+        let taken = take_pending_flow(&mut flows, Some("abc"), 2_000.0).expect("flow");
+        assert_eq!(taken.code_verifier.as_deref(), Some("verifier"));
+        assert_eq!(taken.redirect_uri, "https://cc.example/cb");
+        assert!(take_pending_flow(&mut flows, Some("abc"), 2_000.0).is_err());
+        assert_eq!(flows.len(), 1);
+    }
+
+    #[test]
+    fn expired_state_is_rejected() {
+        let mut flows = vec![flow("abc", 0.0)];
+        let err = take_pending_flow(&mut flows, Some("abc"), OAUTH_FLOW_TTL_MS + 1.0).unwrap_err();
+        assert!(err.contains("expired"));
+        assert!(flows.is_empty());
+    }
+
+    #[test]
+    fn prune_drops_expired_and_caps_count() {
+        let now = OAUTH_FLOW_TTL_MS * 2.0;
+        let mut flows = vec![flow("old", 0.0)];
+        for index in 0..(OAUTH_MAX_PENDING_FLOWS + 5) {
+            flows.push(flow(&format!("s{index}"), now - index as f64));
+        }
+        prune_pending_flows(&mut flows, now);
+        assert!(flows.len() < OAUTH_MAX_PENDING_FLOWS);
+        assert!(flows.iter().all(|entry| entry.state != "old"));
+        // The newest flow survives.
+        assert!(flows.iter().any(|entry| entry.state == "s0"));
+    }
+
+    #[test]
+    fn generated_state_and_verifier_are_random_and_pkce_sized() {
+        assert_ne!(fresh_oauth_state(), fresh_oauth_state());
+        let verifier = pkce_verifier();
+        assert!((43..=128).contains(&verifier.len()));
+        assert_ne!(verifier, pkce_verifier());
+    }
+
+    #[test]
+    fn verifier_is_persisted_with_config() {
+        let mut config = AdminOidcConfig::default();
+        config.pending_flows.push(flow("abc", 1.0));
+        let json = serde_json::to_string(&config).unwrap();
+        let back: AdminOidcConfig = serde_json::from_str(&json).unwrap();
+        assert_eq!(
+            back.pending_flows[0].code_verifier.as_deref(),
+            Some("verifier")
+        );
+    }
 }

@@ -96,6 +96,7 @@ impl ReadAuthPolicy {
             "/v1/executive",
             "/v1/rbac/me",
             "/v1/auth/session",
+            "/v1/twins",
         ];
         PREFIXES.iter().any(|prefix| path.starts_with(prefix))
     }

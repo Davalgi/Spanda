@@ -35,12 +35,24 @@ impl Default for SessionTokenIssuer {
     }
 }
 
+/// Pick the JWT signing secret: explicit secret, else explicit pepper, else a random
+/// per-process key. Never falls back to the public state-directory default.
+fn resolve_session_secret(jwt_secret: Option<String>, pepper: Option<String>) -> String {
+    jwt_secret
+        .filter(|value| !value.trim().is_empty())
+        .or_else(|| pepper.filter(|value| !value.trim().is_empty()))
+        .unwrap_or_else(crate::server_secrets::ephemeral_session_secret)
+}
+
 impl SessionTokenIssuer {
     /// Build issuer settings from environment variables.
     pub fn from_env() -> Self {
-        let secret = std::env::var("SPANDA_SESSION_JWT_SECRET")
-            .or_else(|_| std::env::var("SPANDA_API_KEY_PEPPER"))
-            .unwrap_or_else(|_| crate::api_key_hash::api_key_pepper());
+        // Never derive the signing key from the public state-dir fallback: use an
+        // explicit secret, else the explicit pepper, else a per-process random key.
+        let secret = resolve_session_secret(
+            std::env::var(crate::server_secrets::SESSION_JWT_SECRET_ENV).ok(),
+            std::env::var(crate::server_secrets::API_KEY_PEPPER_ENV).ok(),
+        );
         let issuer =
             std::env::var("SPANDA_SESSION_JWT_ISSUER").unwrap_or_else(|_| DEFAULT_ISSUER.into());
         let ttl_secs = std::env::var("SPANDA_SESSION_TTL_SECS")
@@ -202,5 +214,41 @@ mod tests {
         assert_eq!(ctx.user_id.as_deref(), Some("alice"));
         assert_eq!(ctx.role, Role::Operator);
         std::env::remove_var("SPANDA_SESSION_JWT_SECRET");
+    }
+
+    #[test]
+    fn unset_secrets_never_use_public_state_dir_default() {
+        let secret = resolve_session_secret(None, None);
+        assert_ne!(secret, ".spanda");
+        assert_ne!(secret, "/var/lib/spanda");
+        assert!(secret.len() >= 32);
+        assert_eq!(resolve_session_secret(Some("  ".into()), None), secret);
+        assert_eq!(resolve_session_secret(None, Some("pep".into())), "pep");
+        assert_eq!(
+            resolve_session_secret(Some("jwt".into()), Some("pep".into())),
+            "jwt"
+        );
+    }
+
+    #[test]
+    fn token_forged_with_state_dir_key_is_rejected() {
+        let issuer = SessionTokenIssuer {
+            secret: resolve_session_secret(None, None),
+            issuer: DEFAULT_ISSUER.into(),
+            ttl_secs: DEFAULT_TTL_SECS,
+            refresh_window_secs: DEFAULT_REFRESH_WINDOW_SECS,
+        };
+        let forger = SessionTokenIssuer {
+            secret: "/var/lib/spanda".into(),
+            ..issuer.clone()
+        };
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|duration| duration.as_secs())
+            .unwrap_or(0);
+        let forged = forger
+            .issue("mallory", Role::Administrator, "default", now)
+            .expect("issue");
+        assert!(issuer.verify(&forged).is_err());
     }
 }

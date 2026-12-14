@@ -982,9 +982,10 @@ impl GrpcClient {
 
     /// List Twin Cloud snapshots via `ListTwins`.
     pub async fn list_twins(&mut self) -> SpandaResult<Value> {
+        let request = self.with_bearer(tonic::Request::new(spanda_v1::Empty {}));
         let resp = self
             .inner
-            .list_twins(spanda_v1::Empty {})
+            .list_twins(request)
             .await
             .map_err(|e| SpandaError::connection(e.to_string()))?;
         Self::parse_json(resp.into_inner().json)
@@ -992,9 +993,10 @@ impl GrpcClient {
 
     /// Per-tenant Twin Cloud usage meters via `GetTwinUsage`.
     pub async fn get_twin_usage(&mut self) -> SpandaResult<Value> {
+        let request = self.with_bearer(tonic::Request::new(spanda_v1::Empty {}));
         let resp = self
             .inner
-            .get_twin_usage(spanda_v1::Empty {})
+            .get_twin_usage(request)
             .await
             .map_err(|e| SpandaError::connection(e.to_string()))?;
         Self::parse_json(resp.into_inner().json)
@@ -1002,11 +1004,12 @@ impl GrpcClient {
 
     /// Latest Twin Cloud snapshot via `GetTwin`.
     pub async fn get_twin(&mut self, twin_id: &str) -> SpandaResult<Value> {
+        let request = self.with_bearer(tonic::Request::new(EntityIdRequest {
+            entity_id: twin_id.into(),
+        }));
         let resp = self
             .inner
-            .get_twin(EntityIdRequest {
-                entity_id: twin_id.into(),
-            })
+            .get_twin(request)
             .await
             .map_err(|e| SpandaError::connection(e.to_string()))?;
         Self::parse_json(resp.into_inner().json)
@@ -1014,11 +1017,12 @@ impl GrpcClient {
 
     /// Twin snapshot history via `GetTwinHistory`.
     pub async fn get_twin_history(&mut self, twin_id: &str) -> SpandaResult<Value> {
+        let request = self.with_bearer(tonic::Request::new(EntityIdRequest {
+            entity_id: twin_id.into(),
+        }));
         let resp = self
             .inner
-            .get_twin_history(EntityIdRequest {
-                entity_id: twin_id.into(),
-            })
+            .get_twin_history(request)
             .await
             .map_err(|e| SpandaError::connection(e.to_string()))?;
         Self::parse_json(resp.into_inner().json)
@@ -1026,11 +1030,12 @@ impl GrpcClient {
 
     /// Sync loaded program twin via `SyncTwin`.
     pub async fn sync_twin(&mut self, query: &str) -> SpandaResult<Value> {
+        let request = self.with_bearer(tonic::Request::new(QueryRequest {
+            query: query.into(),
+        }));
         let resp = self
             .inner
-            .sync_twin(QueryRequest {
-                query: query.into(),
-            })
+            .sync_twin(request)
             .await
             .map_err(|e| SpandaError::connection(e.to_string()))?;
         Self::parse_json(resp.into_inner().json)
@@ -1038,12 +1043,13 @@ impl GrpcClient {
 
     /// Push Twin Cloud snapshot via `PushTwinSnapshot`.
     pub async fn push_twin_snapshot(&mut self, twin_id: &str, body: &Value) -> SpandaResult<Value> {
+        let request = self.with_bearer(tonic::Request::new(EntityBodyRequest {
+            entity_id: twin_id.into(),
+            body_json: body.to_string(),
+        }));
         let resp = self
             .inner
-            .push_twin_snapshot(EntityBodyRequest {
-                entity_id: twin_id.into(),
-                body_json: body.to_string(),
-            })
+            .push_twin_snapshot(request)
             .await
             .map_err(|e| SpandaError::connection(e.to_string()))?;
         Self::parse_json(resp.into_inner().json)
@@ -1051,11 +1057,12 @@ impl GrpcClient {
 
     /// Import legacy replay JSON via `ImportTwinReplay`.
     pub async fn import_twin_replay(&mut self, body: &Value) -> SpandaResult<Value> {
+        let request = self.with_bearer(tonic::Request::new(JsonBodyRequest {
+            body_json: body.to_string(),
+        }));
         let resp = self
             .inner
-            .import_twin_replay(JsonBodyRequest {
-                body_json: body.to_string(),
-            })
+            .import_twin_replay(request)
             .await
             .map_err(|e| SpandaError::connection(e.to_string()))?;
         Self::parse_json(resp.into_inner().json)

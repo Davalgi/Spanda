@@ -3561,6 +3561,7 @@ name = "spanda-security"
 version = "0.1.0"
 dependencies = [
  "aes-gcm",
+ "base64",
  "hex",
  "hmac",
  "jsonwebtoken",

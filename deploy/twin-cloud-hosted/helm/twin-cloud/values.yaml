@@ -4,7 +4,11 @@ image:
   pullPolicy: IfNotPresent
 
 tenantId: default
-apiKey: change-me-operator-key
+# Required. Generate each with `openssl rand -hex 32` and pass via --set or a values file
+# kept out of git. The server refuses to start on 0.0.0.0 without a pepper and JWT secret.
+apiKey: ""
+apiKeyPepper: ""
+sessionJwtSecret: ""
 
 service:
   type: ClusterIP
