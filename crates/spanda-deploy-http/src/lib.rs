@@ -176,10 +176,21 @@ pub fn build_deploy_client_config() -> Result<Arc<ClientConfig>, String> {
     let mut roots = RootCertStore::empty();
     roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
     Ok(Arc::new(
-        ClientConfig::builder()
+        ClientConfig::builder_with_provider(tls_crypto_provider())
+            .with_safe_default_protocol_versions()
+            .map_err(|e| format!("deploy client TLS config: {e}"))?
             .with_root_certificates(roots)
             .with_no_client_auth(),
     ))
+}
+
+/// TLS crypto provider (ring, the only backend this crate enables).
+///
+/// rustls 0.23.49 deprecates ring because it lacks post-quantum key exchange.
+/// Moving to aws-lc-rs is tracked separately; until then keep ring explicitly.
+#[allow(deprecated)]
+fn tls_crypto_provider() -> Arc<rustls::crypto::CryptoProvider> {
+    Arc::new(rustls::crypto::ring::default_provider())
 }
 
 pub fn build_deploy_server_config(tls: &DeployAgentTls) -> Result<Arc<ServerConfig>, String> {
@@ -211,7 +222,9 @@ pub fn build_deploy_server_config(tls: &DeployAgentTls) -> Result<Arc<ServerConf
     let certs = load_pem_certs(Path::new(&tls.cert_path))?;
     let key = load_pem_key(Path::new(&tls.key_path))?;
     Ok(Arc::new(
-        ServerConfig::builder()
+        ServerConfig::builder_with_provider(tls_crypto_provider())
+            .with_safe_default_protocol_versions()
+            .map_err(|e| format!("deploy agent TLS config: {e}"))?
             .with_no_client_auth()
             .with_single_cert(certs, key)
             .map_err(|e| format!("deploy agent TLS config: {e}"))?,
