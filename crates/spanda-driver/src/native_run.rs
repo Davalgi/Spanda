@@ -5,6 +5,7 @@
 //! telemetry, trace or twin data. [`native_unsupported_options`] lists the run
 //! options that need the interpreter, so dispatch never drops them silently.
 use spanda_interpreter::RunOptions;
+use spanda_sir::{SirProgram, SirStmt};
 
 /// Names of the set run options that native execution cannot honour.
 ///
@@ -65,6 +66,88 @@ pub fn native_unsupported_options(options: &RunOptions) -> Vec<&'static str> {
         .collect()
 }
 
+/// Statement kinds whose native semantics differ from `spanda run`/`sim`.
+///
+/// Native codegen targets firmware: `loop every` never exits (the interpreter stops
+/// after `max_loop_iterations`), and `publish`/`subscribe` only log, with no
+/// transport bridge. `compile-native` keeps those semantics; run/sim dispatch uses
+/// this list to stay on the interpreter.
+pub fn native_unsupported_statements(sir: &SirProgram) -> Vec<&'static str> {
+    fn visit(stmts: &[SirStmt], found: &mut Vec<&'static str>) {
+        for stmt in stmts {
+            let (label, children): (Option<&'static str>, Vec<&[SirStmt]>) = match stmt {
+                SirStmt::LoopEvery { body, .. } => (Some("loop every"), vec![body.as_slice()]),
+                SirStmt::Publish { .. } => (Some("publish"), Vec::new()),
+                SirStmt::Subscribe { .. } => (Some("subscribe"), Vec::new()),
+                SirStmt::IfBool {
+                    then_body,
+                    else_body,
+                    ..
+                }
+                | SirStmt::IfVar {
+                    then_body,
+                    else_body,
+                    ..
+                }
+                | SirStmt::IfCompareBool {
+                    then_body,
+                    else_body,
+                    ..
+                }
+                | SirStmt::IfNotVar {
+                    then_body,
+                    else_body,
+                    ..
+                }
+                | SirStmt::IfCompareDouble {
+                    then_body,
+                    else_body,
+                    ..
+                }
+                | SirStmt::IfScanDistanceCompare {
+                    then_body,
+                    else_body,
+                    ..
+                }
+                | SirStmt::IfRuntime {
+                    then_body,
+                    else_body,
+                    ..
+                } => {
+                    let mut bodies = vec![then_body.as_slice()];
+                    if let Some(body) = else_body {
+                        bodies.push(body.as_slice());
+                    }
+                    (None, bodies)
+                }
+                SirStmt::MatchEnumUnit { arms, .. } => {
+                    (None, arms.iter().map(|arm| arm.body.as_slice()).collect())
+                }
+                _ => (None, Vec::new()),
+            };
+            if let Some(label) = label {
+                if !found.contains(&label) {
+                    found.push(label);
+                }
+            }
+            for body in children {
+                visit(body, found);
+            }
+        }
+    }
+
+    let mut found = Vec::new();
+    for func in &sir.functions {
+        visit(&func.body, &mut found);
+    }
+    for robot in &sir.robots {
+        for behavior in &robot.behaviors {
+            visit(&behavior.body, &mut found);
+        }
+    }
+    found
+}
+
 #[cfg(feature = "llvm")]
 use spanda_interpreter::RunResult;
 #[cfg(feature = "llvm")]
@@ -119,6 +202,16 @@ pub fn try_run_native(source: &str, options: &RunOptions) -> NativeRunAttempt {
     if !sir_native_eligible(&sir) {
         return NativeRunAttempt::Fallback {
             reason: "program contains statements unsupported by native codegen".into(),
+        };
+    }
+
+    let unsupported = native_unsupported_statements(&sir);
+    if !unsupported.is_empty() {
+        return NativeRunAttempt::Fallback {
+            reason: format!(
+                "run/sim semantics differ on native for: {}",
+                unsupported.join(", ")
+            ),
         };
     }
 
@@ -344,5 +437,40 @@ mod tests {
             native_unsupported_options(&options),
             vec!["module_registry"]
         );
+    }
+
+    fn statements_for(source: &str) -> Vec<&'static str> {
+        let program = crate::compile::compile(source)
+            .expect("test program compiles")
+            .program;
+        super::native_unsupported_statements(&spanda_sir::lower_program(&program))
+    }
+
+    #[test]
+    fn straight_line_behavior_allows_native() {
+        let source = r#"
+robot Bot {
+  actuator wheels: DifferentialDrive;
+  behavior go() {
+    wheels.stop();
+  }
+}
+"#;
+        assert!(statements_for(source).is_empty());
+    }
+
+    #[test]
+    fn loop_and_publish_block_native() {
+        let source = r#"
+robot Bot {
+  topic ping: String publish on "/ping";
+  behavior tick() {
+    loop every 200ms {
+      publish ping with "hi";
+    }
+  }
+}
+"#;
+        assert_eq!(statements_for(source), vec!["loop every", "publish"]);
     }
 }
