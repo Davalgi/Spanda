@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   requested. `--runtime native` with any of these is an error instead of silently ignoring them.
   Native builds now use a per-run temp directory instead of a shared `target/spanda-native` binary.
   CI Integration runs `scripts/llvm_golden_path.sh`, which now also checks this dispatch.
+- **Native run/sim no longer hangs on `loop every`:** programs with `loop every`, `publish` or
+  `subscribe` now run on the interpreter in `run`/`sim`. Native codegen makes `loop every` endless
+  (firmware semantics, kept for `compile-native`) and has no pub/sub transport, so these runs never
+  exited — CI Nightly `mqtt-golden-path` hit the 6-hour job limit.
 - **Dependencies:** `h2` 0.4.15 → 0.4.21 and `rustls` 0.23.40 → 0.23.49 (RustSec advisories). TLS
   configs in `spanda-deploy-http` and `spanda-transport` now name the `ring` provider explicitly.
 - Control Center refuses to start on a non-loopback HTTP or gRPC bind unless
