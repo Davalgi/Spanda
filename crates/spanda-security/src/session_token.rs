@@ -251,4 +251,102 @@ mod tests {
             .expect("issue");
         assert!(issuer.verify(&forged).is_err());
     }
+
+    fn fixed_issuer(secret: &str) -> SessionTokenIssuer {
+        SessionTokenIssuer {
+            secret: secret.into(),
+            issuer: DEFAULT_ISSUER.into(),
+            ttl_secs: DEFAULT_TTL_SECS,
+            refresh_window_secs: DEFAULT_REFRESH_WINDOW_SECS,
+        }
+    }
+
+    fn now_secs() -> u64 {
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|duration| duration.as_secs())
+            .unwrap_or(0)
+    }
+
+    fn claims_for(issuer: &SessionTokenIssuer, now: u64) -> SessionClaims {
+        SessionClaims {
+            sub: "mallory".into(),
+            key_id: "session-mallory".into(),
+            role: "administrator".into(),
+            tenant_id: "default".into(),
+            iat: now as usize,
+            exp: (now + 600) as usize,
+            iss: issuer.issuer.clone(),
+        }
+    }
+
+    #[test]
+    fn token_signed_with_other_hmac_algorithm_is_rejected() {
+        let issuer = fixed_issuer("shared-secret");
+        let now = now_secs();
+        for alg in [
+            jsonwebtoken::Algorithm::HS384,
+            jsonwebtoken::Algorithm::HS512,
+        ] {
+            let token = encode(
+                &Header::new(alg),
+                &claims_for(&issuer, now),
+                &EncodingKey::from_secret(b"shared-secret"),
+            )
+            .expect("encode");
+            assert!(issuer.verify(&token).is_err(), "{alg:?} must be rejected");
+            assert!(issuer.refresh(&token, now).is_err(), "{alg:?} refresh");
+        }
+    }
+
+    #[test]
+    fn unsigned_none_algorithm_token_is_rejected() {
+        use base64::Engine as _;
+        let issuer = fixed_issuer("shared-secret");
+        let engine = base64::engine::general_purpose::URL_SAFE_NO_PAD;
+        let header = engine.encode(br#"{"alg":"none","typ":"JWT"}"#);
+        let body =
+            engine.encode(serde_json::to_vec(&claims_for(&issuer, now_secs())).expect("json"));
+        for token in [format!("{header}.{body}."), format!("{header}.{body}.e30")] {
+            assert!(issuer.verify(&token).is_err());
+        }
+    }
+
+    #[test]
+    fn token_signed_with_other_key_is_rejected_by_verify_and_refresh() {
+        let issuer = fixed_issuer("real-secret");
+        let forger = fixed_issuer("other-secret");
+        let now = now_secs();
+        let forged = forger
+            .issue("mallory", Role::Administrator, "default", now)
+            .expect("issue");
+        assert!(issuer.verify(&forged).is_err());
+        assert!(issuer.refresh(&forged, now).is_err());
+    }
+
+    #[test]
+    fn expiry_and_issuer_are_enforced() {
+        let issuer = fixed_issuer("real-secret");
+        let now = now_secs();
+        // Issued long ago: expired well past the 60s default leeway.
+        let stale = issuer
+            .issue("alice", Role::Operator, "default", now - 10_000)
+            .expect("issue");
+        assert!(issuer.verify(&stale).is_err());
+        // Refresh still accepts it inside the refresh window...
+        assert!(issuer.refresh(&stale, now).is_ok());
+        // ...but not once the window has elapsed.
+        assert!(issuer
+            .refresh(&stale, now + DEFAULT_REFRESH_WINDOW_SECS)
+            .is_err());
+
+        let other_iss = SessionTokenIssuer {
+            issuer: "someone-else".into(),
+            ..issuer.clone()
+        };
+        let token = other_iss
+            .issue("alice", Role::Operator, "default", now)
+            .expect("issue");
+        assert!(issuer.verify(&token).is_err());
+    }
 }
