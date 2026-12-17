@@ -21,6 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   exited — CI Nightly `mqtt-golden-path` hit the 6-hour job limit.
 - **Dependencies:** `h2` 0.4.15 → 0.4.21 and `rustls` 0.23.40 → 0.23.49 (RustSec advisories). TLS
   configs in `spanda-deploy-http` and `spanda-transport` now name the `ring` provider explicitly.
+- **Dependencies:** `jsonwebtoken` 9.3 → 10.4 (`rust_crypto` backend) in `spanda-security`, fixing a
+  claim type-confusion advisory that could allow an authorization bypass. Control Center session
+  JWT checks are unchanged (HS256 only, `exp` required, 60 s leeway, issuer pinned); new tests cover
+  tokens signed with another HMAC algorithm, `alg: none`, another key, a stale `exp` and another issuer.
 - Control Center refuses to start on a non-loopback HTTP or gRPC bind unless
   `SPANDA_API_KEY_PEPPER` and `SPANDA_SESSION_JWT_SECRET` are set (≥ 32 bytes); session JWTs
   are no longer signed with the public state-directory fallback (random per-process key when
