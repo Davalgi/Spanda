@@ -137,7 +137,7 @@
     "vscode-languageclient": "^9.0.1"
   },
   "devDependencies": {
-    "@vscode/vsce": "^3.6.1",
+    "@vscode/vsce": "^4.1.1",
     "@types/node": "^22.10.0",
     "@types/vscode": "^1.90.0",
     "typescript": "^5.7.0"
